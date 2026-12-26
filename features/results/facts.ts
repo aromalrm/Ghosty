@@ -91,6 +91,16 @@ function allowedNumbers(facts: ReviewFacts) {
     }
   }
   for (const total of [facts.totals, facts.previousWeek]) values.push(...Object.values(total));
+  // Dates are facts too: "the week of December 14" or "Dec 16, 2026" aren't results.
+  for (const date of [facts.weekStart, ...facts.posts.map((post) => post.publishedAt)]) {
+    const [year, month, day] = date.slice(0, 10).split("-").map(Number);
+    for (const part of [year, month, day]) if (part !== undefined && Number.isFinite(part)) values.push(part);
+  }
+  // A post shown in another time zone can fall on the day before or after.
+  for (const post of facts.posts) {
+    const day = Number(post.publishedAt.slice(8, 10));
+    if (Number.isFinite(day)) values.push(day - 1, day + 1);
+  }
   return new Set(values.map((value) => String(value)));
 }
 

@@ -45,9 +45,10 @@ describe("review facts", () => {
 
   it("flags numbers that aren't in the facts", () => {
     expect(numbersNotInFacts("P2 got 1,240 impressions and 31 likes, up from 900.", facts)).toEqual([]);
-    expect(numbersNotInFacts("P2 reached 5,000 people and a 12% rate.", facts)).toEqual(["5,000", "12"]);
+    expect(numbersNotInFacts("P2 reached 5,000 people and a 58% rate.", facts)).toEqual(["5,000", "58"]);
     expect(numbersNotInFacts("Share 3 mistakes", facts, true)).toEqual([]);
     expect(numbersNotInFacts("Share 7 mistakes", facts)).toEqual(["7"]);
+    expect(numbersNotInFacts("Your post on Dec 16, 2026 did best; the week of December 14.", facts)).toEqual([]);
   });
 
   it("keeps post titles inside the results block", () => {
@@ -144,6 +145,7 @@ describe("X metrics job", () => {
         { scheduledPostId: "a", userId: "u1", externalPostId: "1" },
         { scheduledPostId: "b", userId: "u1", externalPostId: "2" },
         { scheduledPostId: "c", userId: "u2", externalPostId: "3" },
+        { scheduledPostId: "m", userId: "u1", externalPostId: "mock-x-1" },
       ],
       loadCredentials: async (account) =>
         account.userId === "u2" ? null : { accountId: "acc", externalId: "e", accessToken: "t", refreshToken: null, expiresAt: null },
@@ -166,7 +168,10 @@ describe("X metrics job", () => {
 
   it("reads each user's posts, skips users without an account and pays per post read", async () => {
     const { value, saved, costs } = deps();
-    expect(await runMetricsJob(value)).toEqual({ users: 2, posts: 3, read: 1, skippedUsers: 1 });
+    const asked: string[][] = [];
+    const watched = { ...value, fetchMetrics: async (token: string, ids: string[]) => (asked.push(ids), value.fetchMetrics(token, ids)) };
+    expect(await runMetricsJob(watched)).toEqual({ users: 2, posts: 4, read: 1, skippedUsers: 1 });
+    expect(asked).toEqual([["1", "2"]]);
     expect(saved).toEqual([{ scheduledPostId: "a", userId: "u1", impressions: 10, likes: 1, comments: 0, shares: 0 }]);
     expect(costs).toEqual([0.001]);
   });

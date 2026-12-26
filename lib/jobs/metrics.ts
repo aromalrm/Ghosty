@@ -23,6 +23,7 @@ const FOLLOW_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const READ_EVERY_MS = 20 * 60 * 60 * 1000;
 // X's price for reading the user's own posts (PROJECT.md section 3).
 const X_OWN_READ_COST = 0.001;
+const X_POST_ID = /^\d{1,19}$/;
 // X allows up to 100 ids in one lookup.
 const BATCH = 100;
 
@@ -37,7 +38,10 @@ export async function runMetricsJob(deps: MetricsJobDeps, limit = 1000): Promise
   summary.posts = targets.length;
 
   const byUser = new Map<string, MetricsTarget[]>();
-  for (const target of targets) byUser.set(target.userId, [...(byUser.get(target.userId) ?? []), target]);
+  // Only real X post ids: posts from test mode have mock ids, and one id X can't read
+  // makes it refuse the whole lookup.
+  const real = targets.filter((target) => X_POST_ID.test(target.externalPostId));
+  for (const target of real) byUser.set(target.userId, [...(byUser.get(target.userId) ?? []), target]);
 
   for (const [userId, posts] of byUser) {
     summary.users++;
