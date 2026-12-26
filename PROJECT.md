@@ -169,11 +169,11 @@ Do one milestone at a time. Each ends deployed and demoable.
 - [ ] First audience: founders, creators or agencies
 - [ ] Price and trial length
 - [ ] LinkedIn first, or LinkedIn and X together
-- [ ] Pull into v1? Draft + one-click handoff for Threads, Substack, Reddit, Medium (copy text or open the network's editor pre-filled; user presses publish). Currently: Threads is v1.2, the others are unscheduled
-- [ ] Pull into v1? Telegram or WhatsApp bot (currently v1.2)
+- [ ] When to add draft + one-click handoff for Substack, Medium and Reddit (not in v1)
 
 ### Decided (26 December 2026)
 
+- v1 scope stays as in section 2: LinkedIn and X only. Threads and Telegram/WhatsApp stay in v1.2
 - Business: SaaS, dogfooded by the founder first
 - Product: same job as Stanley, own name, copy and design
 - Autonomy: proactive (weekly plan, nudges), but nothing publishes without approval
