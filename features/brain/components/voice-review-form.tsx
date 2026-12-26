@@ -14,10 +14,19 @@ type VoiceReviewFormProps = {
   rules: VoiceRule[];
   doExamples: string[];
   dontExamples: string[];
+  submitLabel?: string;
 };
 
-// The voice profile as an editable form. Saving it finishes onboarding.
-export function VoiceReviewForm({ action, summary, rules, doExamples, dontExamples }: VoiceReviewFormProps) {
+// The voice profile as an editable form. In onboarding, saving it finishes onboarding;
+// on the Brain page it saves a new version.
+export function VoiceReviewForm({
+  action,
+  summary,
+  rules,
+  doExamples,
+  dontExamples,
+  submitLabel = "This sounds like me",
+}: VoiceReviewFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [summaryText, setSummaryText] = useState(summary);
 
@@ -62,9 +71,14 @@ export function VoiceReviewForm({ action, summary, rules, doExamples, dontExampl
       />
 
       <FormError message={state.error} />
+      {state.saved && !pending ? (
+        <p role="status" className="text-[15px] text-app-muted">
+          Saved. I&apos;ll write with this from now on.
+        </p>
+      ) : null}
 
       <Button type="submit" variant="approve" disabled={pending} className="w-full">
-        {pending ? "Saving…" : "This sounds like me"}
+        {pending ? "Saving…" : submitLabel}
       </Button>
     </form>
   );

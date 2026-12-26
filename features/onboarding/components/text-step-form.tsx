@@ -75,6 +75,11 @@ export function TextStepForm({ action, fields, submitLabel }: TextStepFormProps)
       })}
 
       <FormError message={state.error} />
+      {state.saved && !pending ? (
+        <p role="status" className="text-[15px] text-app-muted">
+          Saved.
+        </p>
+      ) : null}
 
       <Button type="submit" disabled={pending} className="mt-auto w-full">
         {pending ? "Saving…" : submitLabel}

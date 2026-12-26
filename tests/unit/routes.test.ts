@@ -12,6 +12,12 @@ describe("route groups", () => {
     expect(isAppRoute("/onboarding/posts")).toBe(true);
   });
 
+  it("protects the drafts and Brain screens", () => {
+    expect(isAppRoute("/drafts")).toBe(true);
+    expect(isAppRoute("/drafts/123")).toBe(true);
+    expect(isAppRoute("/brain")).toBe(true);
+  });
+
   it("does not match routes that only share a prefix", () => {
     expect(isAppRoute("/chatter")).toBe(false);
     expect(isAuthRoute("/sign-instead")).toBe(false);

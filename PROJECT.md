@@ -98,11 +98,11 @@ Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
 |---|---|
 | `profiles` | role, audience, goals, off_limits_topics, timezone, onboarding_status |
 | `voice_profiles` | summary, rules (jsonb), do_examples, dont_examples, version, prompt_version |
-| `memories` | content, source, embedding, archived_at |
-| `source_posts` | network, content, posted_at, embedding, metrics (jsonb) |
-| `conversations`, `messages` | role, parts (jsonb), token_usage |
-| `drafts` | network, status, current_version_id |
-| `draft_versions` | draft_id, content, author (`user` or `agent`), prompt_version |
+| `memories` | content, source, search (tsvector), archived_at |
+| `source_posts` | network, content, posted_at, search (tsvector), metrics (jsonb) |
+| `conversations`, `messages` | title; role, parts (jsonb, AI SDK UI format), ui_message_id, token_usage |
+| `drafts` | network, title, status, current_version_id, conversation_id |
+| `draft_versions` | draft_id, version, content, author (`user` or `agent`), prompt_version (append-only) |
 | `social_accounts` | network, external_id, encrypted tokens, expires_at, status |
 | `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, external_post_id, error |
 | `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source |
@@ -183,4 +183,10 @@ Do one milestone at a time. Each ends deployed and demoable.
 - No Instagram until a later version
 - Stanley research notes: `docs/research/stanley-teardown.md`
 - Design: the founder's design canvas, saved in `docs/design/` (landing page, Hello screen, app screens, components). Product name stays Ghosty
+- Search: Postgres full-text search over posts and memories, not pgvector embeddings (no extra embedding service or key). Embeddings can come later
+- Scheduled publishing: a Vercel Schedule every 15 minutes (Hobby plan limit), no Workflow package. Posts go out up to about 30 minutes after their time; move to exact times on Pro
+- Social tokens: AES-256-GCM with `TOKEN_ENCRYPTION_KEY`, in a table users can't read; decrypted only in server code
+- Sentry and PostHog: not in v1. Use Vercel's logs and runtime errors until beta users arrive
+- Chat: `@ai-sdk/react` for streaming (approved). Chat drafts with `MODELS.writer`; the model is set in `lib/ai/models.ts`
+- Evals: `pnpm evals` runs the 30 cases in `evals/` against the real model, with a small model grading the soft checks; the user scores voice drafts blind from `evals/results/voice-review.md`
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan

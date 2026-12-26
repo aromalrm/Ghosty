@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BarChart3, Brain, CalendarDays, FileText, MessageSquare, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,13 +15,15 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Chat", icon: MessageSquare, href: "/chat" },
-  { label: "Drafts", icon: FileText, milestone: "M2" },
+  { label: "Drafts", icon: FileText, href: "/drafts" },
   { label: "Calendar", icon: CalendarDays, milestone: "M3" },
-  { label: "Brain", icon: Brain, milestone: "M1" },
+  { label: "Brain", icon: Brain, href: "/brain" },
   { label: "Results", icon: BarChart3, milestone: "M4" },
 ];
 
-export function AppNav({ activeHref }: { activeHref: string }) {
+// A client component only so it can read the current path and mark the active item.
+export function AppNav() {
+  const pathname = usePathname();
   return (
     <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-col">
       {NAV_ITEMS.map((item) => {
@@ -44,7 +49,7 @@ export function AppNav({ activeHref }: { activeHref: string }) {
           );
         }
 
-        const isActive = item.href === activeHref;
+        const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link
             key={item.label}

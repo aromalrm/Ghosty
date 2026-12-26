@@ -43,4 +43,4 @@ export const voiceEditSchema = z
   .refine((value) => value.rules.length > 0, "Keep at least one rule.")
   .refine((value) => value.rules.length <= 15, "Keep it to 15 rules.");
 
-export type VoiceFormState = { error?: string };
+export type VoiceFormState = { error?: string; saved?: boolean };

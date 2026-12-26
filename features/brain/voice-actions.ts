@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { MODELS } from "@/lib/ai/models";
 import { hasUsageLeft, recordUsage } from "@/lib/ai/usage";
@@ -101,8 +102,8 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
   redirect("/onboarding/voice");
 }
 
-// Saves the user's edits and finishes onboarding.
-export async function saveMyVoiceProfile(_previous: VoiceFormState, formData: FormData): Promise<VoiceFormState> {
+// Checks and saves the review form as a new version. Shared by onboarding and the Brain page.
+async function saveVoiceEdits(formData: FormData): Promise<VoiceFormState & { userId?: string }> {
   const parsed = voiceEditSchema.safeParse({
     summary: formData.get("summary"),
     ruleTexts: formData.getAll("rule"),
@@ -121,9 +122,25 @@ export async function saveMyVoiceProfile(_previous: VoiceFormState, formData: Fo
     dont_examples: parsed.data.dontExamples,
   });
   if (!saved) return { error: "We couldn't save your changes. Try again in a minute." };
+  return { saved: true, userId: user.id };
+}
 
-  const finished = await supabase.from("profiles").update({ onboarding_status: "completed" }).eq("user_id", user.id);
+// Saves the user's edits and finishes onboarding.
+export async function saveMyVoiceProfile(_previous: VoiceFormState, formData: FormData): Promise<VoiceFormState> {
+  const result = await saveVoiceEdits(formData);
+  if (!result.userId) return { error: result.error };
+
+  const supabase = await createSupabaseServerClient();
+  const finished = await supabase.from("profiles").update({ onboarding_status: "completed" }).eq("user_id", result.userId);
   if (finished.error) return { error: "We couldn't save your changes. Try again in a minute." };
 
   redirect("/chat");
+}
+
+// Saves edits from the Brain page and stays there.
+export async function updateMyVoiceProfile(_previous: VoiceFormState, formData: FormData): Promise<VoiceFormState> {
+  const result = await saveVoiceEdits(formData);
+  if (!result.userId) return { error: result.error };
+  revalidatePath("/brain");
+  return { saved: true };
 }

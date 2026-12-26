@@ -14,6 +14,207 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      draft_versions: {
+        Row: {
+          author: string
+          content: string
+          created_at: string
+          draft_id: string
+          id: string
+          prompt_version: string | null
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          content: string
+          created_at?: string
+          draft_id: string
+          id?: string
+          prompt_version?: string | null
+          updated_at?: string
+          user_id?: string
+          version: number
+        }
+        Update: {
+          author?: string
+          content?: string
+          created_at?: string
+          draft_id?: string
+          id?: string
+          prompt_version?: string | null
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_versions_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "drafts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drafts: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          current_version_id: string | null
+          id: string
+          network: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          current_version_id?: string | null
+          id?: string
+          network: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          current_version_id?: string | null
+          id?: string
+          network?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drafts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drafts_current_version_fkey"
+            columns: ["current_version_id", "id"]
+            isOneToOne: false
+            referencedRelation: "draft_versions"
+            referencedColumns: ["id", "draft_id"]
+          },
+        ]
+      }
+      memories: {
+        Row: {
+          archived_at: string | null
+          content: string
+          created_at: string
+          id: string
+          search: unknown
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          search?: never
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          search?: never
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          parts: NonNullable<Json>
+          role: string
+          token_usage: Json | null
+          ui_message_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          parts: NonNullable<Json>
+          role: string
+          token_usage?: Json | null
+          ui_message_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          parts?: NonNullable<Json>
+          role?: string
+          token_usage?: Json | null
+          ui_message_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           audience: string | null
@@ -62,6 +263,7 @@ export type Database = {
           metrics: NonNullable<Json>
           network: string
           posted_at: string | null
+          search: unknown
           updated_at: string
           user_id: string
         }
@@ -73,6 +275,7 @@ export type Database = {
           metrics?: NonNullable<Json>
           network?: string
           posted_at?: string | null
+          search?: never
           updated_at?: string
           user_id?: string
         }
@@ -83,6 +286,7 @@ export type Database = {
           metrics?: NonNullable<Json>
           network?: string
           posted_at?: string | null
+          search?: never
           updated_at?: string
           user_id?: string
         }

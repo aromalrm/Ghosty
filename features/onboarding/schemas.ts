@@ -63,4 +63,5 @@ export const onboardingStatusSchema = z.enum(["not_started", "in_progress", "com
 export type OnboardingStatus = z.infer<typeof onboardingStatusSchema>;
 
 // What a step's server action returns to its form.
-export type StepFormState = { error?: string };
+// `saved` is set by forms that stay on the page after saving, such as the Brain page.
+export type StepFormState = { error?: string; saved?: boolean };

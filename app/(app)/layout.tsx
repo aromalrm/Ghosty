@@ -23,8 +23,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <GhostLogo />
           {APP_NAME}
         </Link>
-        <AppNav activeHref="/chat" />
-        <div className="hidden md:mt-auto md:block">
+        <AppNav />
+        <div className="md:mt-auto">
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>
