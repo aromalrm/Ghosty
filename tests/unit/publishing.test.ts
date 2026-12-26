@@ -230,6 +230,39 @@ describe("publish job", () => {
     expect(posts[0]?.status).toBe("published");
   });
 
+  it("uses a token another run just refreshed instead of pausing the account", async () => {
+    let expired = false;
+    let usedToken = "";
+    let loads = 0;
+    const publisher: SocialPublisher = {
+      network: "x",
+      async publish({ accessToken }) {
+        usedToken = accessToken;
+        return { kind: "published", externalId: "1", url: null };
+      },
+    };
+    const posts = [post(1, { socialAccountId: "acc" })];
+    const { deps } = memoryDeps(posts, {
+      liveMode: true,
+      publisher,
+      // First load: about to expire. After our refresh is refused, the other run's new token is stored.
+      loadCredentials: async () =>
+        ++loads === 1
+          ? { accountId: "acc", externalId: "e", accessToken: "old", refreshToken: "r1", expiresAt: new Date("2026-12-26T10:01:00Z") }
+          : { accountId: "acc", externalId: "e", accessToken: "theirs", refreshToken: "r2", expiresAt: new Date("2026-12-26T12:00:00Z") },
+      refreshTokens: async () => {
+        throw new Error("invalid_grant");
+      },
+      markAccountExpired: async () => {
+        expired = true;
+      },
+    });
+    await runPublishJob(deps);
+    expect(expired).toBe(false);
+    expect(usedToken).toBe("theirs");
+    expect(posts[0]?.status).toBe("published");
+  });
+
   it("records X's higher price for a post with a link", async () => {
     const costs: number[] = [];
     const posts = [post(1, { socialAccountId: "acc" })];

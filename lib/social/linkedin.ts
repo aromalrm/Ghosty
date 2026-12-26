@@ -70,6 +70,14 @@ export async function linkedInIdentity(accessToken: string): Promise<AccountIden
   return { externalId: user.sub, displayName: user.name ?? "LinkedIn member" };
 }
 
+// The Posts API reads `commentary` as LinkedIn's "little" text format, where these
+// characters are markup. Escaping them posts the text exactly as written.
+const LITTLE_RESERVED = /[\\|{}@[\]()<>#*_~]/g;
+
+export function escapeLittleText(text: string) {
+  return text.replace(LITTLE_RESERVED, (character) => `\\${character}`);
+}
+
 export const linkedInPublisher: SocialPublisher = {
   network: "linkedin",
   async publish({ accessToken, externalId, text }): Promise<PublishResult> {
@@ -85,7 +93,7 @@ export const linkedInPublisher: SocialPublisher = {
         },
         body: JSON.stringify({
           author: `urn:li:person:${externalId}`,
-          commentary: text,
+          commentary: escapeLittleText(text),
           visibility: "PUBLIC",
           distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
           lifecycleState: "PUBLISHED",

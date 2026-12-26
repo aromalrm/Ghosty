@@ -136,6 +136,14 @@ async function ensureFreshToken(deps: PublishJobDeps, post: ClaimedPost, credent
     await deps.saveTokens(post, credentials, tokens);
     return { ...credentials, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? credentials.refreshToken, expiresAt: tokens.expiresAt };
   } catch {
+    // Another run may have refreshed the same account a moment ago, spending the refresh
+    // token we used. If a newer token is stored now, use it instead of pausing the account.
+    const latest = await deps.loadCredentials(post).catch(() => null);
+    const fresh =
+      latest &&
+      latest.refreshToken !== credentials.refreshToken &&
+      (latest.expiresAt === null || latest.expiresAt.getTime() - deps.now().getTime() >= REFRESH_MARGIN_MS);
+    if (latest && fresh) return latest;
     await deps.markAccountExpired(post);
     return null;
   }

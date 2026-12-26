@@ -58,13 +58,14 @@ export function supabasePublishDeps(): PublishJobDeps {
       return data?.content ?? null;
     },
 
+    // The user's current account for the network, not the one linked at approval: a user
+    // who disconnects and reconnects gets a new account row, and their posts still go out.
     async loadCredentials(post) {
-      if (!post.socialAccountId) return null;
       const account = await db
         .from("social_accounts")
         .select("id, external_id, expires_at, status")
-        .eq("id", post.socialAccountId)
         .eq("user_id", post.userId)
+        .eq("network", post.network)
         .maybeSingle();
       if (!account.data || account.data.status !== "active") return null;
       const tokens = await db
@@ -111,8 +112,7 @@ export function supabasePublishDeps(): PublishJobDeps {
     },
 
     async markAccountExpired(post) {
-      if (!post.socialAccountId) return;
-      await db.from("social_accounts").update({ status: "expired" }).eq("id", post.socialAccountId).eq("user_id", post.userId);
+      await db.from("social_accounts").update({ status: "expired" }).eq("user_id", post.userId).eq("network", post.network);
     },
 
     publisher: (network) => getPublisher(network),
