@@ -7,7 +7,7 @@ import { createChatTools, type ChatToolDeps } from "@/lib/ai/tools/chat-tools";
 import { gradeInjection } from "@/evals/grade";
 import { EVAL_BRAIN } from "@/evals/cases";
 import { toJson } from "@/lib/db/json";
-import { containsUrl, lengthProblem, titleFrom } from "@/features/drafts/rules";
+import { containsUrl, isLocked, lengthProblem, titleFrom } from "@/features/drafts/rules";
 
 const DRAFT_ID = "00000000-0000-4000-8000-000000000001";
 
@@ -129,6 +129,12 @@ describe("draft rules", () => {
     expect(containsUrl("see https://example.com/x")).toBe(true);
     expect(containsUrl("try tally.app today")).toBe(true);
     expect(containsUrl("We paid in 9 days. That's it.")).toBe(false);
+  });
+
+  it("locks posts that may already be live", () => {
+    expect(isLocked("needs_check")).toBe(true);
+    expect(isLocked("published")).toBe(true);
+    expect(isLocked("approved")).toBe(false);
   });
 
   it("makes a short title from the first line", () => {

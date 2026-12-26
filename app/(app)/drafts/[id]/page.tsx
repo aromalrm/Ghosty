@@ -11,7 +11,7 @@ import { DraftEditor } from "@/features/drafts/components/draft-editor";
 import { STATUS_LABELS } from "@/features/drafts/components/status-label";
 import { VersionHistory } from "@/features/drafts/components/version-history";
 import { getMyDraft } from "@/features/drafts/queries";
-import { NETWORK_LABELS } from "@/features/drafts/rules";
+import { NETWORK_LABELS, isLocked } from "@/features/drafts/rules";
 
 export const metadata: Metadata = { title: "Draft" };
 
@@ -40,7 +40,7 @@ async function DraftLoader({ params }: { params: PageProps<"/drafts/[id]">["para
   if (!draft || !draft.current) notFound();
 
   // Posts that are going out or have gone out can't change.
-  const locked = draft.status === "publishing" || draft.status === "published";
+  const locked = isLocked(draft.status);
 
   return (
     <>

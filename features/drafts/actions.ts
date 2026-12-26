@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import { addDraftVersion } from "./mutations";
+import { isLocked } from "./rules";
 
 export type DraftEditState = { error?: string; savedVersion?: number };
 
@@ -63,7 +64,7 @@ export async function deleteDraft(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   const draft = await supabase.from("drafts").select("status").eq("id", id.data).eq("user_id", user.id).maybeSingle();
   // A post that is going out or has gone out stays, so its results can be kept.
-  if (draft.data && ["publishing", "published"].includes(draft.data.status)) return;
+  if (draft.data && isLocked(draft.data.status)) return;
   await supabase.from("drafts").delete().eq("id", id.data).eq("user_id", user.id);
   revalidatePath("/drafts");
   redirect("/drafts");

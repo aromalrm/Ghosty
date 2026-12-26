@@ -34,3 +34,11 @@ export function titleFrom(content: string) {
   if (!clean) return "Untitled draft";
   return clean.length > 60 ? `${clean.slice(0, 57).trimEnd()}…` : clean;
 }
+
+// Statuses where the post may already be live, so its text must not change.
+// needs_check means a publish timed out and we don't know yet whether it went out.
+export const LOCKED_STATUSES = ["publishing", "published", "needs_check"];
+
+export function isLocked(status: string) {
+  return LOCKED_STATUSES.includes(status);
+}

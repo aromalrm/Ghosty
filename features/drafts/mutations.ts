@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/database.types";
-import { lengthProblem, titleFrom, type Network } from "./rules";
+import { isLocked, lengthProblem, titleFrom, type Network } from "./rules";
 
 // Writes for drafts, used by the agent's saveDraft tool and by the draft page. They take
 // the caller's user-scoped client and the user id from the session.
@@ -37,8 +37,8 @@ export async function addDraftVersion(
   const problem = lengthProblem(network, content);
   if (problem) return { ok: false, error: problem };
 
-  if (["publishing", "published"].includes(draft.data.status)) {
-    return { ok: false, error: "This post has already gone out, so it can't be changed. Start a new draft instead." };
+  if (isLocked(draft.data.status)) {
+    return { ok: false, error: "This post may already be live, so it can't be changed. Start a new draft instead." };
   }
 
   const latest = await supabase
