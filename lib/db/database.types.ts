@@ -88,6 +88,83 @@ export type Database = {
         }
         Relationships: []
       }
+      usage_events: {
+        Row: {
+          cost_usd: number
+          created_at: string
+          id: string
+          input_tokens: number
+          kind: string
+          model: string
+          output_tokens: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          kind: string
+          model: string
+          output_tokens?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          kind?: string
+          model?: string
+          output_tokens?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      voice_profiles: {
+        Row: {
+          created_at: string
+          do_examples: string[]
+          dont_examples: string[]
+          id: string
+          prompt_version: string
+          rules: NonNullable<Json>
+          summary: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          do_examples?: string[]
+          dont_examples?: string[]
+          id?: string
+          prompt_version: string
+          rules?: NonNullable<Json>
+          summary?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          do_examples?: string[]
+          dont_examples?: string[]
+          id?: string
+          prompt_version?: string
+          rules?: NonNullable<Json>
+          summary?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

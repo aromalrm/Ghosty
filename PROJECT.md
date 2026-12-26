@@ -96,8 +96,8 @@ Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
 
 | Table | Key fields |
 |---|---|
-| `profiles` | role, audience, goals, timezone, onboarding_status |
-| `voice_profiles` | rules (jsonb), do_examples, dont_examples, version |
+| `profiles` | role, audience, goals, off_limits_topics, timezone, onboarding_status |
+| `voice_profiles` | summary, rules (jsonb), do_examples, dont_examples, version, prompt_version |
 | `memories` | content, source, embedding, archived_at |
 | `source_posts` | network, content, posted_at, embedding, metrics (jsonb) |
 | `conversations`, `messages` | role, parts (jsonb), token_usage |
@@ -106,7 +106,7 @@ Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
 | `social_accounts` | network, external_id, encrypted tokens, expires_at, status |
 | `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, external_post_id, error |
 | `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source |
-| `usage_events` | kind, model, tokens, cost_usd |
+| `usage_events` | kind, model, input_tokens, output_tokens, cost_usd |
 
 Status flow: `draft -> approved -> scheduled -> publishing -> published`, or `failed` / `cancelled`.
 If a network call times out and we cannot tell whether it posted, use `needs_check`. Never retry blindly.

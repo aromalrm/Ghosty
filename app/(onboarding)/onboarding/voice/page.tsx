@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionIcon } from "@/components/brand/action-icon";
 import { HeadBubble } from "@/components/brand/chat-bubble";
-import { ListRow } from "@/components/brand/list-row";
 import { PencilIcon, SearchIcon, TrendIcon } from "@/components/brand/icons";
+import { ListRow } from "@/components/brand/list-row";
+import { saveMyVoiceProfile, writeMyVoiceProfile } from "@/features/brain/voice-actions";
+import { VoiceReviewForm } from "@/features/brain/components/voice-review-form";
+import { WriteVoiceButton } from "@/features/brain/components/write-voice-button";
+import { getMyVoiceProfile } from "@/features/brain/voice-queries";
 import { StepHeader } from "@/features/onboarding/components/step-header";
 import { countMySourcePosts, getMyProfile } from "@/features/onboarding/queries";
 import { firstUnfinishedStep } from "@/features/onboarding/steps";
@@ -11,18 +15,13 @@ import OnboardingLoading from "../loading";
 
 export const metadata: Metadata = { title: "Your voice" };
 
-// The last step. For now it shows what was saved, with links to change it. Writing and
-// reviewing the voice profile is the next part of M1 (it needs the AI model).
+// The last step: write the voice profile from the user's answers and posts, then let them
+// correct it. Saving it finishes onboarding.
 export default function VoiceStepPage() {
   return (
-    <>
-      <StepHeader step="/onboarding/voice" backHref="/onboarding/posts" title="Here's what I know.">
-        Tap anything to change it.
-      </StepHeader>
-      <Suspense fallback={<OnboardingLoading />}>
-        <Summary />
-      </Suspense>
-    </>
+    <Suspense fallback={<OnboardingLoading />}>
+      <VoiceStep />
+    </Suspense>
   );
 }
 
@@ -30,49 +29,83 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-async function Summary() {
-  const [profile, postCount] = await Promise.all([getMyProfile(), countMySourcePosts()]);
-  const unfinished = firstUnfinishedStep({ ...profile, postCount });
+async function VoiceStep() {
+  const [profile, postCount, voice] = await Promise.all([getMyProfile(), countMySourcePosts(), getMyVoiceProfile()]);
+  const ready = firstUnfinishedStep({ ...profile, postCount }) === "/onboarding/voice";
+
+  const answers = (
+    <div className="flex flex-col gap-2">
+      <ListRow
+        href="/onboarding/about"
+        icon={
+          <ActionIcon colour="write">
+            <PencilIcon size={20} />
+          </ActionIcon>
+        }
+        title="Who you are"
+        description={profile.role ?? "Not answered yet"}
+      />
+      <ListRow
+        href="/onboarding/goals"
+        icon={
+          <ActionIcon colour="find">
+            <SearchIcon size={20} />
+          </ActionIcon>
+        }
+        title="Your goals"
+        description={profile.goals ?? "Not answered yet"}
+      />
+      <ListRow
+        href="/onboarding/posts"
+        icon={
+          <ActionIcon colour="review">
+            <TrendIcon size={20} />
+          </ActionIcon>
+        }
+        title="Your posts"
+        description={postCount > 0 ? `${plural(postCount, "post")} saved` : "None yet"}
+      />
+    </div>
+  );
+
+  if (!voice) {
+    return (
+      <>
+        <StepHeader step="/onboarding/voice" backHref="/onboarding/posts" title="Here's what I know.">
+          Tap anything to change it.
+        </StepHeader>
+        {answers}
+        <HeadBubble>
+          {ready
+            ? "Next I'll read your posts and write down how you sound. You can correct anything I get wrong."
+            : "A few answers are missing. Fill them in and I'll be ready to learn your voice."}
+        </HeadBubble>
+        {ready ? (
+          <div className="mt-auto">
+            <WriteVoiceButton action={writeMyVoiceProfile} label="Learn my voice" />
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <ListRow
-          href="/onboarding/about"
-          icon={
-            <ActionIcon colour="write">
-              <PencilIcon size={20} />
-            </ActionIcon>
-          }
-          title="Who you are"
-          description={profile.role ?? "Not answered yet"}
-        />
-        <ListRow
-          href="/onboarding/goals"
-          icon={
-            <ActionIcon colour="find">
-              <SearchIcon size={20} />
-            </ActionIcon>
-          }
-          title="Your goals"
-          description={profile.goals ?? "Not answered yet"}
-        />
-        <ListRow
-          href="/onboarding/posts"
-          icon={
-            <ActionIcon colour="review">
-              <TrendIcon size={20} />
-            </ActionIcon>
-          }
-          title="Your posts"
-          description={postCount > 0 ? `${plural(postCount, "post")} saved` : "None yet"}
-        />
+      <StepHeader step="/onboarding/voice" backHref="/onboarding/posts" title="Here's how you write.">
+        Change anything that doesn&apos;t sound like you. I&apos;ll follow this every time I write.
+      </StepHeader>
+      <VoiceReviewForm
+        action={saveMyVoiceProfile}
+        summary={voice.summary}
+        rules={voice.rules}
+        doExamples={voice.do_examples}
+        dontExamples={voice.dont_examples}
+      />
+      <div className="flex flex-col gap-3 border-t border-app-line pt-6">
+        <p className="text-[15px] font-semibold">Your answers</p>
+        {answers}
+        {ready ? <WriteVoiceButton action={writeMyVoiceProfile} label="Write it again from my posts" variant="quiet" /> : null}
       </div>
-      <HeadBubble>
-        {unfinished === "/onboarding/voice"
-          ? "Thanks. Next I'll read your posts and write down how you sound, so you can correct me. That part is still being built."
-          : "A few answers are missing. Fill them in and I'll be ready to learn your voice."}
-      </HeadBubble>
     </>
   );
 }
