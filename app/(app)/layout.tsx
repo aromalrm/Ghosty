@@ -3,13 +3,18 @@ import Link from "next/link";
 import { AppNav } from "@/components/app-shell/app-nav";
 import { UserMenu, UserMenuSkeleton } from "@/components/app-shell/user-menu";
 import { GhostLogo } from "@/components/brand/ghost-logo";
+import { OnboardingGate } from "@/features/onboarding/components/onboarding-gate";
 import { APP_NAME } from "@/lib/constants";
 
 // The signed-in shell, in the dark app look. The sidebar is static, so it shows instantly;
-// only the user menu waits for the session. proxy.ts already redirects signed-out visitors.
+// only the user menu waits for the session. proxy.ts already redirects signed-out visitors,
+// and OnboardingGate sends anyone who hasn't finished onboarding back to it.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="dark flex min-h-dvh flex-col bg-background text-foreground md:flex-row">
+      <Suspense fallback={null}>
+        <OnboardingGate />
+      </Suspense>
       <aside className="flex flex-col gap-4 border-b border-app-line p-3 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-4">
         <Link
           href="/chat"

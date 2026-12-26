@@ -7,6 +7,11 @@ describe("route groups", () => {
     expect(isAppRoute("/chat/123")).toBe(true);
   });
 
+  it("treats onboarding as a signed-in route", () => {
+    expect(isAppRoute("/onboarding")).toBe(true);
+    expect(isAppRoute("/onboarding/posts")).toBe(true);
+  });
+
   it("does not match routes that only share a prefix", () => {
     expect(isAppRoute("/chatter")).toBe(false);
     expect(isAuthRoute("/sign-instead")).toBe(false);

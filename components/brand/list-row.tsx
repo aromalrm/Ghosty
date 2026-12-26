@@ -19,7 +19,7 @@ export function ListRow({ icon, title, description, href, className }: ListRowPr
       {icon}
       <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <strong className="text-[17px] font-semibold">{title}</strong>
-        {description ? <span className="text-[15px] text-app-muted">{description}</span> : null}
+        {description ? <span className="line-clamp-2 text-[15px] text-app-muted">{description}</span> : null}
       </span>
       {href ? <ChevronRightIcon size={18} className="text-app-muted" /> : null}
     </>

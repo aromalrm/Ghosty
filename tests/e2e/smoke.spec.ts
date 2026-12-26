@@ -16,6 +16,8 @@ test("landing page leads to the Hello screen and on to sign-up", async ({ page }
 test("signed-out visitors are sent from /chat to sign-in", async ({ page }) => {
   await page.goto("/chat");
   await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/onboarding/posts");
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
