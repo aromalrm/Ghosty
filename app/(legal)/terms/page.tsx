@@ -12,7 +12,7 @@ export default function TermsPage() {
       <LegalTitle title="Terms" updated="26 December 2026" />
       <LegalSection title="The beta">
         <p>
-          {APP_NAME} is in an invite-only beta. Features may change or stop working, and we may limit how much you can use each day. We&apos;ll
+          {APP_NAME} is in beta. Features may change or stop working, and we may limit how much you can use each day. We&apos;ll
           give you notice before closing the beta.
         </p>
       </LegalSection>

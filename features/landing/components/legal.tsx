@@ -25,6 +25,6 @@ export function ContactLine() {
       {CONTACT_EMAIL}
     </a>
   ) : (
-    <>us by replying to your beta invite</>
+    <>us at the support address shown in the app once it is set up</>
   );
 }
