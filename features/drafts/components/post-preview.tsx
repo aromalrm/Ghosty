@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
-import { containsUrl, MAX_LENGTH, NETWORK_LABELS, type Network } from "../rules";
+import { containsUrl, MAX_LENGTH, NETWORK_LABELS, postLength, type Network } from "../rules";
 
 // How the post will look, after the "4 Draft" artboard: a card with the author row and
 // the text. The author's real name and photo come from the connected account in M3.
 export function PostPreview({ network, content, className }: { network: Network; content: string; className?: string }) {
-  const length = [...content].length;
+  const length = postLength(network, content);
   const tooLong = length > MAX_LENGTH[network];
 
   return (

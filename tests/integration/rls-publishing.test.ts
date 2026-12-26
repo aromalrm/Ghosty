@@ -108,6 +108,26 @@ describe.skipIf(!hasSupabase)("publishing RLS", () => {
     expect(cancelled.data).toEqual([{ status: "cancelled" }]);
   });
 
+  it("locks a draft in the database once it may be live", async () => {
+    const { draftId } = await makeDraft(userA);
+    // Users can't mark their own draft as live.
+    const promoted = await userA.client.from("drafts").update({ status: "published" }).eq("id", draftId);
+    expect(promoted.error).not.toBeNull();
+
+    // The job (service role) claims it; after that the user can't unlock, delete or edit it.
+    expect((await admin.from("drafts").update({ status: "publishing" }).eq("id", draftId).eq("user_id", userA.id)).error).toBeNull();
+    const unlocked = await userA.client.from("drafts").update({ status: "draft" }).eq("id", draftId).select("id");
+    expect(unlocked.data ?? []).toEqual([]);
+    const deleted = await userA.client.from("drafts").delete().eq("id", draftId).select("id");
+    expect(deleted.data ?? []).toEqual([]);
+    const version = await userA.client
+      .from("draft_versions")
+      .insert({ user_id: userA.id, draft_id: draftId, version: 2, content: "Changed", author: "user" });
+    expect(version.error?.code).toBe("42501");
+    const still = await admin.from("drafts").select("status").eq("id", draftId).single();
+    expect(still.data?.status).toBe("publishing");
+  });
+
   it("keeps the claim function for the publish job only", async () => {
     const claim = await userA.client.rpc("claim_due_posts", { p_limit: 5 });
     expect(claim.error).not.toBeNull();

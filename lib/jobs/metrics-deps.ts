@@ -22,11 +22,14 @@ export function supabaseMetricsDeps(): MetricsJobDeps {
         .not("external_post_id", "is", null)
         .eq("post_metrics.source", "x_api")
         .gte("post_metrics.captured_at", staleBefore.toISOString())
+        // Keep only posts with no recent API reading. This filter runs in the database,
+        // before the limit, so posts already read can't crowd out the ones that are due.
+        .is("post_metrics", null)
+        .order("published_at", { ascending: true })
         .limit(limit);
       if (error) throw new Error(`metrics targets failed (${error.code})`);
-      // Rows with a recent API reading come back with it embedded; the rest are due.
       return data.flatMap((row) =>
-        row.external_post_id && row.post_metrics.length === 0
+        row.external_post_id
           ? [{ scheduledPostId: row.id, userId: row.user_id, externalPostId: row.external_post_id }]
           : [],
       );

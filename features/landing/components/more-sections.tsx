@@ -4,8 +4,8 @@ import { APP_NAME } from "@/lib/constants";
 
 const NOTES = [
   {
-    title: "Voice notes in, posts out",
-    text: "Talk for a minute on your walk home. Content finds the story and leaves out the rambling.",
+    title: "Rough notes in, posts out",
+    text: "Type a messy thought in a minute. Content asks for the story behind it and leaves out the rambling.",
   },
   {
     title: "Honest, not flattering",

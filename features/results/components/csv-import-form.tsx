@@ -12,7 +12,8 @@ export function CsvImportForm() {
       <h2 className="text-[19px] font-semibold">Import LinkedIn numbers</h2>
       <p className="text-[15px] leading-[1.4] text-app-muted">
         Upload a CSV with a <strong className="font-semibold text-white">post link</strong> column and any of: impressions, likes,
-        comments, shares. Rows are matched to posts Ghosty published.
+        comments, shares. Add a <strong className="font-semibold text-white">date</strong> column too: LinkedIn&apos;s export
+        links don&apos;t always match, and the date finds the post instead when you posted once that day.
       </p>
       <label className="flex flex-col gap-1 text-sm text-app-muted">
         CSV file

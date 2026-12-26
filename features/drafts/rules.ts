@@ -16,10 +16,50 @@ export function containsUrl(text: string) {
   return URL_PATTERN.test(text);
 }
 
-// X counts every link as 23 characters, whatever its length; this simple count is close
-// enough to warn the user before they approve.
+// How each network counts a post's length. LinkedIn counts characters. X counts a
+// "weighted" length, following its twitter-text rules: Latin and most punctuation count
+// as 1, other scripts (such as Chinese, Japanese and Hindi) as 2, every emoji as 2, and
+// every link as 23 whatever its real length.
+const X_LINK_LENGTH = 23;
+const X_LINK_PATTERN = new RegExp(URL_PATTERN.source, "gi");
+const X_LIGHT_RANGES: [number, number][] = [
+  [0x0000, 0x10ff],
+  [0x2000, 0x200d],
+  [0x2010, 0x201f],
+  [0x2032, 0x2037],
+];
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+
+function xCharWeight(codePoint: number) {
+  return X_LIGHT_RANGES.some(([start, end]) => codePoint >= start && codePoint <= end) ? 1 : 2;
+}
+
+function xLength(content: string) {
+  const text = content.normalize("NFC");
+  let length = 0;
+  const withoutLinks = text.replace(X_LINK_PATTERN, () => {
+    length += X_LINK_LENGTH;
+    return "";
+  });
+  const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" }).segment(withoutLinks);
+  for (const { segment } of graphemes) {
+    // A pictograph counts as an emoji only in its emoji form: © alone is plain text.
+    const emojiForm = segment.includes("\uFE0F") || [...segment].some((char) => (char.codePointAt(0) ?? 0) > 0x10ff);
+    if (EMOJI.test(segment) && emojiForm) {
+      length += 2;
+      continue;
+    }
+    for (const char of segment) length += xCharWeight(char.codePointAt(0) ?? 0);
+  }
+  return length;
+}
+
+export function postLength(network: Network, content: string) {
+  return network === "x" ? xLength(content) : [...content].length;
+}
+
 export function lengthProblem(network: Network, content: string): string | null {
-  const length = [...content].length;
+  const length = postLength(network, content);
   if (length === 0) return "The post is empty.";
   if (length > MAX_LENGTH[network]) {
     return `${NETWORK_LABELS[network]} posts can be up to ${MAX_LENGTH[network]} characters. This one has ${length}.`;

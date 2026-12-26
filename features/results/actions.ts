@@ -7,8 +7,8 @@ import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import { hasUsageLeft, recordUsage } from "@/lib/ai/usage";
 import { generateWeeklyReview, WEEKLY_REVIEW_MODEL } from "@/lib/ai/weekly-review";
 import { loadBrain } from "@/features/brain/load-brain";
-import { addDays, isDateKey, isValidTimeZone, weekStart, zonedTimeToUtc } from "@/lib/time";
-import { readMetricsCsv, linkMatchesPost } from "./csv";
+import { addDays, isDateKey, isValidTimeZone, weekStart, zonedDateKey, zonedTimeToUtc } from "@/lib/time";
+import { findPostForRow, readMetricsCsv } from "./csv";
 import { loadResults } from "./data";
 import { buildReviewFacts } from "./facts";
 
@@ -66,16 +66,24 @@ export async function importMetricsCsv(_prev: FormState, formData: FormData): Pr
   const supabase = await createSupabaseServerClient();
   const { data: posts, error } = await supabase
     .from("scheduled_posts")
-    .select("id, external_post_id, external_url")
+    .select("id, external_post_id, external_url, published_at")
     .eq("user_id", user.id)
     .eq("network", "linkedin")
     .eq("status", "published");
   if (error) return { error: "We couldn't load your posts. Try again." };
+  const profile = await supabase.from("profiles").select("timezone").eq("user_id", user.id).maybeSingle();
+  const zone = profile.data?.timezone && isValidTimeZone(profile.data.timezone) ? profile.data.timezone : "UTC";
+  const candidates = posts.map((item) => ({
+    id: item.id,
+    externalPostId: item.external_post_id,
+    externalUrl: item.external_url,
+    dateKey: item.published_at ? zonedDateKey(new Date(item.published_at), zone) : "",
+  }));
 
   const inserts = [];
   let unmatched = 0;
   for (const row of read.rows) {
-    const post = posts.find((item) => linkMatchesPost(row.link, { externalPostId: item.external_post_id, externalUrl: item.external_url }));
+    const post = findPostForRow(row, read.rows, candidates);
     if (!post) {
       unmatched++;
       continue;

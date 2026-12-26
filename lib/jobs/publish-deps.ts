@@ -68,9 +68,19 @@ export function supabasePublishDeps(): PublishJobDeps {
           : update.status === "scheduled"
             ? { status: "scheduled", error: update.error, ...(update.runAt ? { run_at: update.runAt.toISOString() } : {}) }
             : { status: update.status, error: update.error };
-      // Only a row this run still holds is changed.
-      const result = await base.update(changes).eq("id", post.id).eq("user_id", post.userId).eq("status", "publishing");
-      if (result.error) console.error("publish result not saved", result.error.code);
+      // Only a row this run still holds is changed. If a later run already marked it
+      // needs_check, the draft keeps that status too.
+      const result = await base
+        .update(changes)
+        .eq("id", post.id)
+        .eq("user_id", post.userId)
+        .eq("status", "publishing")
+        .select("id");
+      if (result.error) {
+        console.error("publish result not saved", result.error.code);
+        return;
+      }
+      if (result.data.length === 0) return;
       await setDraftStatus(post, update.status);
     },
 

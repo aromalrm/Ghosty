@@ -196,6 +196,10 @@ Do one milestone at a time. Each ends deployed and demoable.
 - In test mode (`PUBLISH_MODE` not `live`) posts can be approved without a connected account and are "posted" by the mock publisher
 - Results: X numbers come from a daily Vercel Schedule (`/api/jobs/metrics`, live mode only, $0.001 per post read, posts followed for 30 days). LinkedIn numbers are typed in or imported from a CSV with a post link column. Test mode syncs nothing, because Ghosty never makes numbers up
 - Weekly review (MODELS.strategist): the numbers are worked out in code and saved with the review; the model refers to posts as P1, P2… and the page shows each post's real figures. Any number in the review that isn't in those facts makes the review rewrite once, then fail. Reviews are saved per week so they aren't paid for twice
+- Draft lock: drafts that are publishing, published or needs_check can't be changed, deleted or given new versions, enforced by RLS as well as app code
+- X length: counted the way X does (links 23, emoji and non-Latin scripts 2)
+- LinkedIn CSV: rows match by link, or by date when exactly one Ghosty post and one row fall on that day, because LinkedIn's export links use activity ids
+- Publish job: stops starting posts after 180 seconds and puts the rest back in the queue
 - Legal: `/privacy` and `/terms` describe what the app actually stores and sends; have them reviewed before a public launch. `CONTACT_EMAIL` in `lib/constants.ts` is unset until there is a support address. Account deletion is by request for now (deleting data needs a decision first)
 - Limits: daily limits per AI call type are shown on the Brain page and enforced on the server
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan

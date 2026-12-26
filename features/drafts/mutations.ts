@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/database.types";
-import { isLocked, lengthProblem, titleFrom, type Network } from "./rules";
+import { isLocked, lengthProblem, LOCKED_STATUSES, titleFrom, type Network } from "./rules";
 
 // Writes for drafts, used by the agent's saveDraft tool and by the draft page. They take
 // the caller's user-scoped client and the user id from the session.
@@ -12,6 +12,9 @@ export type SavedDraft = { draftId: string; versionId: string; version: number; 
 export type DraftWriteResult = { ok: true; draft: SavedDraft } | { ok: false; error: string };
 
 const SAVE_FAILED = "The draft couldn't be saved. Try again in a minute.";
+const LOCKED = "This post may already be live, so it can't be changed. Start a new draft instead.";
+// Postgres's error code when a row-level security policy refuses a write.
+const POLICY_REFUSED = "42501";
 
 // Statuses where a post has been approved for one exact version. Changing the text clears
 // that approval (AGENTS.md: approval is tied to one version).
@@ -37,9 +40,7 @@ export async function addDraftVersion(
   const problem = lengthProblem(network, content);
   if (problem) return { ok: false, error: problem };
 
-  if (isLocked(draft.data.status)) {
-    return { ok: false, error: "This post may already be live, so it can't be changed. Start a new draft instead." };
-  }
+  if (isLocked(draft.data.status)) return { ok: false, error: LOCKED };
 
   const latest = await supabase
     .from("draft_versions")
@@ -64,6 +65,8 @@ export async function addDraftVersion(
     .select("id")
     .single();
   if (inserted.error) {
+    // The database refuses new versions once the publish job has claimed the draft.
+    if (inserted.error.code === POLICY_REFUSED) return { ok: false, error: LOCKED };
     // Two saves at once picked the same number: try once more with the next one.
     if (inserted.error.code === "23505" && input.retry !== false) {
       return addDraftVersion(supabase, userId, { ...input, retry: false });
@@ -71,24 +74,35 @@ export async function addDraftVersion(
     return { ok: false, error: SAVE_FAILED };
   }
 
-  const resetApproval = APPROVED_STATUSES.includes(draft.data.status);
+  // The status read above may be stale: the publish job can claim the draft at any time.
+  // So the switch to the new version only applies while the draft is still unlocked (the
+  // database's policy enforces the same), and a change of 0 rows means it was claimed.
   const updated = await supabase
     .from("drafts")
-    .update({ current_version_id: inserted.data.id, ...(resetApproval ? { status: "draft" } : {}) })
+    .update({ current_version_id: inserted.data.id })
     .eq("id", draft.data.id)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .not("status", "in", `(${LOCKED_STATUSES.join(",")})`)
+    .select("id");
   if (updated.error) return { ok: false, error: SAVE_FAILED };
+  if (updated.data.length === 0) return { ok: false, error: LOCKED };
 
-  // Approval is tied to one version (AGENTS.md rule 2): a new version cancels any schedule
-  // that hasn't started. The publish job also refuses versions that are no longer current.
-  if (resetApproval) {
-    await supabase
-      .from("scheduled_posts")
-      .update({ status: "cancelled" })
-      .eq("draft_id", draft.data.id)
-      .eq("user_id", userId)
-      .eq("status", "scheduled");
-  }
+  // Approval is tied to one version (AGENTS.md rule 2): a new version clears it and cancels
+  // any schedule that hasn't started. These run every time rather than from the status read
+  // earlier, so an approval made a moment ago is cleared too. The publish job also refuses
+  // versions that are no longer current.
+  await supabase
+    .from("drafts")
+    .update({ status: "draft" })
+    .eq("id", draft.data.id)
+    .eq("user_id", userId)
+    .in("status", APPROVED_STATUSES);
+  await supabase
+    .from("scheduled_posts")
+    .update({ status: "cancelled" })
+    .eq("draft_id", draft.data.id)
+    .eq("user_id", userId)
+    .eq("status", "scheduled");
 
   return {
     ok: true,

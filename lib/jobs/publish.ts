@@ -47,14 +47,34 @@ const MAX_ATTEMPTS = 5;
 const X_POST_COST = 0.015;
 const X_POST_WITH_URL_COST = 0.2;
 
-export type JobSummary = { claimed: number; published: number; retried: number; paused: number; failed: number; needsCheck: number };
+export type JobSummary = {
+  claimed: number;
+  published: number;
+  retried: number;
+  paused: number;
+  failed: number;
+  needsCheck: number;
+  deferred: number;
+};
 
-export async function runPublishJob(deps: PublishJobDeps, limit = 20): Promise<JobSummary> {
-  const summary: JobSummary = { claimed: 0, published: 0, retried: 0, paused: 0, failed: 0, needsCheck: 0 };
+// The route may run for 300 seconds, and one post can take about 45 (a token refresh and
+// a publish call, 20 seconds each at most). No new post is started after this much time,
+// so a run is never cut off with posts it claimed but didn't send.
+export const PUBLISH_TIME_BUDGET_MS = 180 * 1000;
+
+export async function runPublishJob(deps: PublishJobDeps, limit = 20, budgetMs = PUBLISH_TIME_BUDGET_MS): Promise<JobSummary> {
+  const summary: JobSummary = { claimed: 0, published: 0, retried: 0, paused: 0, failed: 0, needsCheck: 0, deferred: 0 };
+  const startedAt = deps.now().getTime();
   const posts = await deps.claim(limit);
   summary.claimed = posts.length;
 
   for (const post of posts) {
+    if (deps.now().getTime() - startedAt > budgetMs) {
+      // Nothing was sent for this post, so it goes back in the queue for the next run.
+      await deps.finish(post, { status: "scheduled", error: "Waiting for the next run." });
+      summary.deferred++;
+      continue;
+    }
     let update: PostUpdate;
     try {
       update = await publishOne(deps, post);

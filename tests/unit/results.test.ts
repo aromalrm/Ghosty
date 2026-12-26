@@ -119,7 +119,7 @@ describe("metrics CSV", () => {
   it("reads LinkedIn-style headers and rejects bad numbers", () => {
     const read = readMetricsCsv("Post URL,Impressions,Reactions,Comments,Reposts\nhttps://www.linkedin.com/feed/update/urn:li:share:7123456789/,\"1,240\",31,4,\n,5,5,5,5\n");
     expect(read).toEqual({
-      rows: [{ link: "https://www.linkedin.com/feed/update/urn:li:share:7123456789/", impressions: 1240, likes: 31, comments: 4, shares: null }],
+      rows: [{ link: "https://www.linkedin.com/feed/update/urn:li:share:7123456789/", date: null, impressions: 1240, likes: 31, comments: 4, shares: null }],
     });
     expect(readMetricsCsv("post link,impressions\nx,12abc")).toEqual({ error: "Row 2 has a number we can't read." });
     expect("error" in readMetricsCsv("impressions\n5")).toBe(true);
