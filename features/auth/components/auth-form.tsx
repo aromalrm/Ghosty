@@ -18,7 +18,7 @@ export function AuthForm({ action, submitLabel, passwordAutoComplete }: AuthForm
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -35,17 +35,17 @@ export function AuthForm({ action, submitLabel, passwordAutoComplete }: AuthForm
       </div>
 
       {state.error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-[15px] text-destructive">
           {state.error}
         </p>
       ) : null}
       {state.message ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="rounded-2xl bg-app-card px-[18px] py-4 text-[15px] leading-[1.4] text-white">
           {state.message}
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="mt-1 w-full">
         {pending ? "Working…" : submitLabel}
       </Button>
     </form>

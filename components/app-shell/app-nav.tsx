@@ -25,20 +25,20 @@ export function AppNav({ activeHref }: { activeHref: string }) {
         const Icon = item.icon;
         const content = (
           <>
-            <Icon aria-hidden className="size-4 shrink-0" />
+            <Icon aria-hidden className="size-[18px] shrink-0" />
             <span>{item.label}</span>
             {item.milestone ? (
-              <span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              <span className="ml-auto rounded-full bg-app-raised px-2 py-0.5 text-xs font-semibold text-app-muted">
                 Soon
               </span>
             ) : null}
           </>
         );
-        const classes = "flex items-center gap-2 rounded-md px-3 py-2 text-sm whitespace-nowrap";
+        const classes = "flex min-h-11 items-center gap-2.5 rounded-full px-4 text-[15px] font-medium whitespace-nowrap";
 
         if (!item.href) {
           return (
-            <span key={item.label} aria-disabled className={cn(classes, "cursor-not-allowed text-muted-foreground")}>
+            <span key={item.label} aria-disabled className={cn(classes, "cursor-not-allowed text-app-muted")}>
               {content}
             </span>
           );
@@ -50,7 +50,7 @@ export function AppNav({ activeHref }: { activeHref: string }) {
             key={item.label}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={cn(classes, isActive ? "bg-accent font-medium" : "hover:bg-accent/60")}
+            className={cn(classes, isActive ? "bg-app-raised text-white" : "hover:bg-app-card")}
           >
             {content}
           </Link>

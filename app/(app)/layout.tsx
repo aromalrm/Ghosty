@@ -2,15 +2,20 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { AppNav } from "@/components/app-shell/app-nav";
 import { UserMenu, UserMenuSkeleton } from "@/components/app-shell/user-menu";
+import { GhostLogo } from "@/components/brand/ghost-logo";
 import { APP_NAME } from "@/lib/constants";
 
-// The signed-in shell. The sidebar is static, so it shows instantly; only the user menu
-// waits for the session. proxy.ts already redirects signed-out visitors to /sign-in.
+// The signed-in shell, in the dark app look. The sidebar is static, so it shows instantly;
+// only the user menu waits for the session. proxy.ts already redirects signed-out visitors.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex flex-col gap-4 border-b p-3 md:w-60 md:shrink-0 md:border-r md:border-b-0">
-        <Link href="/chat" className="px-3 pt-1 text-lg font-semibold tracking-tight">
+    <div className="dark flex min-h-dvh flex-col bg-background text-foreground md:flex-row">
+      <aside className="flex flex-col gap-4 border-b border-app-line p-3 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-4">
+        <Link
+          href="/chat"
+          className="flex items-center gap-[9px] px-3 pt-1 font-display text-[19px] font-semibold tracking-[-0.03em]"
+        >
+          <GhostLogo />
           {APP_NAME}
         </Link>
         <AppNav activeHref="/chat" />
