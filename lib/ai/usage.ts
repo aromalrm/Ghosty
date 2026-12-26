@@ -56,3 +56,28 @@ export async function hasUsageLeft(supabase: Client, userId: string, kind: Usage
   if (error) throw new Error("Couldn't check AI usage.");
   return (count ?? 0) < DAILY_LIMITS[kind];
 }
+
+export const USAGE_LABELS: Record<UsageKind, string> = {
+  chat: "Chat replies",
+  voice_profile: "Voice profile rewrites",
+  weekly_review: "Weekly reviews",
+};
+
+// How many calls of each kind the user made in the last 24 hours, for the limits panel.
+export async function usageToday(supabase: Client, userId: string) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const kinds = Object.keys(DAILY_LIMITS) as UsageKind[];
+  const counts = await Promise.all(
+    kinds.map(async (kind) => {
+      const { count, error } = await supabase
+        .from("usage_events")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("kind", kind)
+        .gte("created_at", since);
+      if (error) throw new Error("Couldn't check AI usage.");
+      return { kind, label: USAGE_LABELS[kind], used: count ?? 0, limit: DAILY_LIMITS[kind] };
+    }),
+  );
+  return counts;
+}

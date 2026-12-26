@@ -45,3 +45,17 @@ test("connecting an account needs a signed-in user", async ({ page }) => {
   await page.goto("/api/connect/x");
   await expect(page).toHaveURL(/\/sign-in$/);
 });
+
+test("privacy and terms are public and linked from the site", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
+});
+
+test("an unknown address shows the not-found page", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();
+});

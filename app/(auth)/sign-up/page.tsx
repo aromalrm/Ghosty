@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signUp } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/components/auth-form";
 import { AuthPage } from "@/features/auth/components/auth-page";
@@ -15,6 +16,17 @@ export default function SignUpPage() {
       switchHref="/sign-in"
     >
       <AuthForm action={signUp} submitLabel="Create account" passwordAutoComplete="new-password" />
+      <p className="text-sm leading-[1.4] text-app-muted">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="text-white underline">
+          terms
+        </Link>{" "}
+        and the{" "}
+        <Link href="/privacy" className="text-white underline">
+          privacy page
+        </Link>
+        .
+      </p>
     </AuthPage>
   );
 }

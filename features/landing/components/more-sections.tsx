@@ -172,16 +172,19 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto flex w-full max-w-[1024px] flex-wrap justify-between gap-5 px-6 pb-14 text-[15px] text-[#666666]">
       <span>{APP_NAME}</span>
-      <div className="flex gap-6">
-        <a href="#how" className="text-ink hover:text-content-ink">
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <Link href="/#how" className="text-ink hover:text-content-ink">
           How it works
-        </a>
-        <a href="#faq" className="text-ink hover:text-content-ink">
+        </Link>
+        <Link href="/#faq" className="text-ink hover:text-content-ink">
           FAQ
-        </a>
-        <a href="#top" className="text-ink hover:text-content-ink">
-          Back to top
-        </a>
+        </Link>
+        <Link href="/privacy" className="text-ink hover:text-content-ink">
+          Privacy
+        </Link>
+        <Link href="/terms" className="text-ink hover:text-content-ink">
+          Terms
+        </Link>
       </div>
     </footer>
   );

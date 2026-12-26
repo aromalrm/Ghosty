@@ -30,4 +30,9 @@ describe("route groups", () => {
     expect(isAuthRoute("/sign-up")).toBe(true);
     expect(isAuthRoute("/")).toBe(false);
   });
+
+  it("leaves the legal pages public", () => {
+    expect(isAppRoute("/privacy")).toBe(false);
+    expect(isAppRoute("/terms")).toBe(false);
+  });
 });

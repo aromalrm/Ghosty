@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { usageToday } from "@/lib/ai/usage";
+import { createSupabaseServerClient } from "@/lib/db/supabase-server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
@@ -42,6 +45,11 @@ export default function BrainPage() {
       <Section title="Your past posts" description="I learn your voice from these. I never post them again.">
         <Suspense fallback={<SectionSkeleton rows={3} />}>
           <Posts />
+        </Suspense>
+      </Section>
+      <Section title="Today's limits" description="These reset over 24 hours, so a busy day never locks you out for long.">
+        <Suspense fallback={<SectionSkeleton rows={2} />}>
+          <Limits />
         </Suspense>
       </Section>
     </AppPage>
@@ -157,5 +165,31 @@ function DeleteButton({ action, id, label }: { action: (formData: FormData) => P
         <CloseIcon size={16} />
       </button>
     </form>
+  );
+}
+
+async function Limits() {
+  const user = await getCurrentUser();
+  const supabase = await createSupabaseServerClient();
+  const rows = await usageToday(supabase, user.id);
+  return (
+    <ul className="flex flex-col gap-2">
+      {rows.map((row) => {
+        const share = Math.min(100, Math.round((row.used / row.limit) * 100));
+        return (
+          <li key={row.kind} className="flex flex-col gap-2 rounded-2xl bg-app-card p-4">
+            <div className="flex items-baseline justify-between gap-3 text-[15px]">
+              <span>{row.label}</span>
+              <span className="text-app-muted">
+                {row.used} of {row.limit}
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-app-raised" aria-hidden>
+              <div className={`h-full rounded-full ${share >= 90 ? "bg-destructive" : "bg-content"}`} style={{ width: `${share}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
