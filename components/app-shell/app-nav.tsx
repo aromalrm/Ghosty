@@ -16,7 +16,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { label: "Chat", icon: MessageSquare, href: "/chat" },
   { label: "Drafts", icon: FileText, href: "/drafts" },
-  { label: "Calendar", icon: CalendarDays, milestone: "M3" },
+  { label: "Calendar", icon: CalendarDays, href: "/calendar" },
   { label: "Brain", icon: Brain, href: "/brain" },
   { label: "Results", icon: BarChart3, milestone: "M4" },
 ];

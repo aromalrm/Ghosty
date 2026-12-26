@@ -255,6 +255,168 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_posts: {
+        Row: {
+          approved_at: string
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          draft_id: string
+          draft_version_id: string
+          error: string | null
+          external_post_id: string | null
+          external_url: string | null
+          id: string
+          idempotency_key: string
+          network: string
+          published_at: string | null
+          run_at: string
+          social_account_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          draft_id: string
+          draft_version_id: string
+          error?: string | null
+          external_post_id?: string | null
+          external_url?: string | null
+          id?: string
+          idempotency_key?: string
+          network: string
+          published_at?: string | null
+          run_at: string
+          social_account_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          approved_at?: string
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          draft_id?: string
+          draft_version_id?: string
+          error?: string | null
+          external_post_id?: string | null
+          external_url?: string | null
+          id?: string
+          idempotency_key?: string
+          network?: string
+          published_at?: string | null
+          run_at?: string
+          social_account_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_posts_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_posts_draft_version_id_draft_id_fkey"
+            columns: ["draft_version_id", "draft_id"]
+            isOneToOne: false
+            referencedRelation: "draft_versions"
+            referencedColumns: ["id", "draft_id"]
+          },
+          {
+            foreignKeyName: "scheduled_posts_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_account_tokens: {
+        Row: {
+          access_token_encrypted: string
+          created_at: string
+          refresh_token_encrypted: string | null
+          social_account_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token_encrypted: string
+          created_at?: string
+          refresh_token_encrypted?: string | null
+          social_account_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token_encrypted?: string
+          created_at?: string
+          refresh_token_encrypted?: string | null
+          social_account_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_account_tokens_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: true
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_accounts: {
+        Row: {
+          created_at: string
+          display_name: string
+          expires_at: string | null
+          external_id: string
+          id: string
+          network: string
+          scopes: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          expires_at?: string | null
+          external_id: string
+          id?: string
+          network: string
+          scopes?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          expires_at?: string | null
+          external_id?: string
+          id?: string
+          network?: string
+          scopes?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       source_posts: {
         Row: {
           content: string
@@ -374,7 +536,51 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_due_posts: {
+        Args: { p_limit?: number }
+        Returns: {
+          approved_at: string
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          draft_id: string
+          draft_version_id: string
+          error: string | null
+          external_post_id: string | null
+          external_url: string | null
+          id: string
+          idempotency_key: string
+          network: string
+          published_at: string | null
+          run_at: string
+          social_account_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "scheduled_posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      resolve_needs_check: {
+        Args: { p_scheduled_post_id: string; p_went_out: boolean }
+        Returns: undefined
+      }
+      save_social_account: {
+        Args: {
+          p_access_token_encrypted: string
+          p_display_name: string
+          p_expires_at: string | null
+          p_external_id: string
+          p_network: string
+          p_refresh_token_encrypted: string | null
+          p_scopes: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

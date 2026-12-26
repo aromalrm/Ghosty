@@ -16,7 +16,7 @@ test("landing page leads to the Hello screen and on to sign-up", async ({ page }
 test("signed-out visitors are sent from /chat to sign-in", async ({ page }) => {
   await page.goto("/chat");
   await expect(page).toHaveURL(/\/sign-in$/);
-  for (const path of ["/onboarding/posts", "/drafts", "/brain", "/chat/00000000-0000-4000-8000-000000000001"]) {
+  for (const path of ["/onboarding/posts", "/drafts", "/calendar", "/brain", "/chat/00000000-0000-4000-8000-000000000001"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in$/);
   }
@@ -34,4 +34,14 @@ test("sign-in form explains an invalid email without calling Supabase", async ({
 test("chat API refuses requests without a session", async ({ request }) => {
   const response = await request.post("/api/chat", { data: { id: "00000000-0000-4000-8000-000000000001", message: {} } });
   expect([401, 307]).toContain(response.status());
+});
+
+test("publish job refuses calls without the schedule's secret", async ({ request }) => {
+  const response = await request.get("/api/jobs/publish");
+  expect(response.status()).toBe(401);
+});
+
+test("connecting an account needs a signed-in user", async ({ page }) => {
+  await page.goto("/api/connect/x");
+  await expect(page).toHaveURL(/\/sign-in$/);
 });

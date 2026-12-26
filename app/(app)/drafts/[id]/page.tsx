@@ -11,7 +11,12 @@ import { DraftEditor } from "@/features/drafts/components/draft-editor";
 import { STATUS_LABELS } from "@/features/drafts/components/status-label";
 import { VersionHistory } from "@/features/drafts/components/version-history";
 import { getMyDraft } from "@/features/drafts/queries";
-import { NETWORK_LABELS, isLocked } from "@/features/drafts/rules";
+import { NETWORK_LABELS, containsUrl, isLocked, lengthProblem, type Network } from "@/features/drafts/rules";
+import { ApproveForm } from "@/features/calendar/components/approve-form";
+import { ScheduleStatus } from "@/features/calendar/components/schedule-status";
+import { getDraftSchedule, getMyTimezone, listMyAccounts } from "@/features/calendar/queries";
+import { isLiveMode } from "@/lib/social";
+import { approvalTimes } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Draft" };
 
@@ -59,6 +64,10 @@ async function DraftLoader({ params }: { params: PageProps<"/drafts/[id]">["para
       {/* Keyed by version, so the editor resets when a new version arrives. */}
       <DraftEditor key={draft.current.id} draftId={draft.id} network={draft.network} content={draft.current.content} locked={locked} />
 
+      <Suspense fallback={<SectionSkeleton rows={2} />}>
+        <ScheduleSection draftId={draft.id} network={draft.network} content={draft.current.content} locked={locked} />
+      </Suspense>
+
       {draft.conversation_id && !locked ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-[17px] font-semibold">Ask for changes</h2>
@@ -92,6 +101,34 @@ async function DraftLoader({ params }: { params: PageProps<"/drafts/[id]">["para
           </Button>
         </form>
       )}
+    </>
+  );
+}
+
+const ACTIVE = ["scheduled", "publishing", "needs_check", "published"];
+
+async function ScheduleSection({ draftId, network, content, locked }: { draftId: string; network: Network; content: string; locked: boolean }) {
+  const [schedule, timezone, accounts] = await Promise.all([getDraftSchedule(draftId), getMyTimezone(), listMyAccounts()]);
+  const status = schedule ? <ScheduleStatus schedule={schedule} draftId={draftId} timezone={timezone} /> : null;
+  if ((schedule && ACTIVE.includes(schedule.status)) || locked) return status;
+
+  const account = accounts.find((item) => item.network === network);
+  const blockedReason =
+    lengthProblem(network, content) ??
+    (isLiveMode() && account?.status !== "active" ? `Connect your ${NETWORK_LABELS[network]} account on the Calendar page first.` : null);
+  const times = approvalTimes(timezone);
+  return (
+    <>
+      {status}
+      <ApproveForm
+        draftId={draftId}
+        networkLabel={NETWORK_LABELS[network]}
+        defaultTime={times.defaultTime}
+        minTime={times.minTime}
+        timezone={timezone}
+        xLinkCost={network === "x" && containsUrl(content)}
+        blockedReason={blockedReason}
+      />
     </>
   );
 }

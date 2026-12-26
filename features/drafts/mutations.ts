@@ -79,6 +79,17 @@ export async function addDraftVersion(
     .eq("user_id", userId);
   if (updated.error) return { ok: false, error: SAVE_FAILED };
 
+  // Approval is tied to one version (AGENTS.md rule 2): a new version cancels any schedule
+  // that hasn't started. The publish job also refuses versions that are no longer current.
+  if (resetApproval) {
+    await supabase
+      .from("scheduled_posts")
+      .update({ status: "cancelled" })
+      .eq("draft_id", draft.data.id)
+      .eq("user_id", userId)
+      .eq("status", "scheduled");
+  }
+
   return {
     ok: true,
     draft: { draftId: draft.data.id, versionId: inserted.data.id, version, network, title: draft.data.title },

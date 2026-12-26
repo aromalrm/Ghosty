@@ -72,8 +72,8 @@ Consequences:
 | Hosting | Vercel |
 | Database, auth, files | Supabase (Postgres, RLS, Storage, pgvector) |
 | AI | Vercel AI SDK with Claude; model IDs in one config file |
-| Scheduled publishing | Vercel Workflow or Queues, with idempotency keys |
-| Errors and analytics | Sentry and PostHog |
+| Scheduled publishing | Vercel Schedule every 15 minutes calling a job route (CRON_SECRET), atomic claim in Postgres, idempotency key per approval |
+| Errors and analytics | Vercel logs for now; Sentry and PostHog later |
 | Billing (v1.2) | Stripe, or Razorpay if selling mainly in India |
 
 ```
@@ -103,8 +103,8 @@ Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
 | `conversations`, `messages` | title; role, parts (jsonb, AI SDK UI format), ui_message_id, token_usage |
 | `drafts` | network, title, status, current_version_id, conversation_id |
 | `draft_versions` | draft_id, version, content, author (`user` or `agent`), prompt_version (append-only) |
-| `social_accounts` | network, external_id, encrypted tokens, expires_at, status |
-| `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, external_post_id, error |
+| `social_accounts` | network, external_id, display_name, expires_at, status; tokens in `social_account_tokens` (AES-256-GCM, no user access) |
+| `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, attempts, external_post_id, external_url, error |
 | `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source |
 | `usage_events` | kind, model, input_tokens, output_tokens, cost_usd |
 
@@ -189,4 +189,8 @@ Do one milestone at a time. Each ends deployed and demoable.
 - Sentry and PostHog: not in v1. Use Vercel's logs and runtime errors until beta users arrive
 - Chat: `@ai-sdk/react` for streaming (approved). Chat drafts with `MODELS.writer`; the model is set in `lib/ai/models.ts`
 - Evals: `pnpm evals` runs the 30 cases in `evals/` against the real model, with a small model grading the soft checks; the user scores voice drafts blind from `evals/results/voice-review.md`
+- Approval: users insert a `scheduled_posts` row only for their draft's current version (enforced by RLS) and can only cancel it. Editing a draft cancels its waiting schedule; the job also cancels stale versions
+- Publishing results: published, retry (rate limit only), failed, or needs_check (timeout or server error; never retried, the user confirms what happened). Posts more than a day late are not sent
+- LinkedIn self-serve apps get no refresh token: when the ~60-day token expires the account shows "Reconnect" and its queue pauses. X tokens are refreshed before each post and the rotated refresh token saved
+- In test mode (`PUBLISH_MODE` not `live`) posts can be approved without a connected account and are "posted" by the mock publisher
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan
