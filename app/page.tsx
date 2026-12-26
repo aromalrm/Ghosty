@@ -5,7 +5,6 @@ import {
   ContentSection,
   Divider,
   Faq,
-  GrowthSection,
   NotesSection,
   SiteFooter,
 } from "@/features/landing/components/more-sections";
@@ -13,7 +12,7 @@ import { SiteHeader } from "@/features/landing/components/site-header";
 import { ThreadSection } from "@/features/landing/components/thread-section";
 
 // The marketing site, built from the Website artboard in docs/design/canvas/Main.dc.html.
-// The Growth sections describe a planned head (see PROJECT.md); only Content is in v1.
+// The Growth parts of the artboard are left out: Ghosty has one head, Head of Content.
 export default function HomePage() {
   return (
     <div className="overflow-hidden bg-white text-ink">
@@ -24,8 +23,6 @@ export default function HomePage() {
         <ThreadSection />
         <NotesSection />
         <ContentSection />
-        <Divider />
-        <GrowthSection />
         <Divider />
         <Faq />
         <ClosingCta />

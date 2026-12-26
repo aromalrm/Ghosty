@@ -21,7 +21,7 @@ export default function ChatPage() {
         </div>
 
         <ScreenTitle>Today</ScreenTitle>
-        <HeadBubble head="content">
+        <HeadBubble>
           Tell me what happened this week. I&apos;ll ask one good question, then draft a post in your
           voice.
         </HeadBubble>

@@ -53,7 +53,7 @@ export function ThreadSection() {
                 A customer asked why we have no free plan. I told her the truth.
               </div>
               <div className="flex items-end gap-2">
-                <Mascot head="content" size={32} />
+                <Mascot size={32} />
                 <div className="rounded-[18px_18px_18px_5px] bg-[#222222] px-[13px] py-[11px] text-[13px] leading-[1.4]">
                   That&apos;s a post. What did you say to her?
                 </div>
@@ -89,7 +89,7 @@ export function ThreadSection() {
             </Phone>
           }
           caption={
-            <span className="flex items-center gap-2 text-growth-ink">
+            <span className="flex items-center gap-2 text-orange-ink">
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
                 <circle cx="9" cy="9" r="9" fill="#FF6A3D" />
                 <path d="M5 13 l.700 -2.600 L10.800 5.300 l1.900 1.900 L7.600 12.300z" fill="#fff" />
@@ -103,7 +103,7 @@ export function ThreadSection() {
           frameClassName="pt-7"
           phone={
             <Phone className="px-[18px] py-[38px]">
-              <Mascot head="content" size={52} />
+              <Mascot size={52} />
               <strong className="text-lg leading-[1.2] font-semibold">Post this on Tuesday morning?</strong>
               <div className="flex flex-col gap-3.5 pt-1.5 text-[13px]">
                 <div className="flex justify-between">

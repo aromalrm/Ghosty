@@ -132,19 +132,16 @@ export function HeroSceneRight() {
       </g>
       <g transform="translate(158 196) rotate(5) scale(2.0)">
         <g className="bob2">
-          <rect x="25" y="-2" width="12" height="40" rx="4.500" fill="#FFCB52" />
-          <rect x="44" y="-14" width="12" height="40" rx="4.500" fill="#FFCB52" />
-          <rect x="63" y="-26" width="12" height="60" rx="4.500" fill="#FFCB52" />
-          <ellipse cx="9" cy="78" rx="10" ry="7" fill="#FF6A3D" transform="rotate(-28 9 78)" />
-          <ellipse cx="91" cy="78" rx="10" ry="7" fill="#FF6A3D" transform="rotate(28 91 78)" />
-          <path d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z" fill="#FF6A3D" />
+          <ellipse cx="9" cy="78" rx="10" ry="7" fill="#2CC295" transform="rotate(-28 9 78)" />
+          <ellipse cx="91" cy="78" rx="10" ry="7" fill="#2CC295" transform="rotate(28 91 78)" />
+          <path d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z" fill="#2CC295" />
           <circle cx="37" cy="50" r="10" fill="#fff" />
           <circle cx="63" cy="50" r="10" fill="#fff" />
           <circle cx="40" cy="46.500" r="5.200" fill="#1B1B1B" />
           <circle cx="66" cy="46.500" r="5.200" fill="#1B1B1B" />
           <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FF9A7A" />
-          <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FF9A7A" />
+          <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
+          <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
         </g>
       </g>
       <g transform="translate(56 44) rotate(-10) scale(0.98)">
@@ -219,7 +216,7 @@ export function HeroSceneRight() {
           <path d="M119 70 q6 8 0 16" fill="none" stroke="#1B1B1B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
-      <path d="M214 46 Q217.4 54.6 226 58 Q217.4 61.4 214 70 Q210.6 61.4 202 58 Q210.6 54.6 214 46Z" fill="#FF6A3D" />
+      <path d="M214 46 Q217.4 54.6 226 58 Q217.4 61.4 214 70 Q210.6 61.4 202 58 Q210.6 54.6 214 46Z" fill="#2CC295" />
       <path d="M30 210 Q33.4 218.6 42 222 Q33.4 225.4 30 234 Q26.6 225.4 18 222 Q26.6 218.6 30 210Z" fill="#FFCB52" />
       <path d="M396 184 Q399.4 192.6 408 196 Q399.4 199.4 396 208 Q392.6 199.4 384 196 Q392.6 192.6 396 184Z" fill="#2CC295" />
       <path d="M110 449 Q112.5 455.5 119 458 Q112.5 460.5 110 467 Q107.5 460.5 101 458 Q107.5 455.5 110 449Z" fill="#2F6BFF" />
@@ -227,53 +224,32 @@ export function HeroSceneRight() {
   );
 }
 
-// Shown instead of the two scenes on screens narrower than 1180px.
-export function HeroMascotPair() {
+// Shown above the headline instead of the two scenes on screens narrower than 1180px.
+export function HeroMascot() {
   return (
-    <>
-      <svg width="130" height="150" viewBox="-12 -30 130 150" aria-hidden>
-        <g transform="translate(0 0) rotate(0) scale(1)">
-          <g>
-            <ellipse cx="9" cy="78" rx="10" ry="7" fill="#2F6BFF" transform="rotate(-28 9 78)" />
-            <ellipse cx="91" cy="78" rx="10" ry="7" fill="#2F6BFF" transform="rotate(28 91 78)" />
-            <path d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z" fill="#2F6BFF" />
-            <circle cx="36" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-            <circle cx="64" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-            <path d="M47 50 q3 -2.500 6 0" fill="none" stroke="#1B1B1B" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="38" cy="52" r="4.700" fill="#1B1B1B" />
-            <circle cx="66" cy="52" r="4.700" fill="#1B1B1B" />
-            <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
-            <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
-            <g transform="rotate(26 96 66)">
-              <path d="M90 40 L96 27 L102 40Z" fill="#F3E4CF" />
-              <path d="M94 31.300 L96 27 L98 31.300Z" fill="#1B1B1B" />
-              <rect x="90" y="40" width="12" height="44" rx="1.500" fill="#FFCB52" />
-              <rect x="94" y="40" width="4" height="44" fill="#FFE09A" />
-            </g>
-            <ellipse cx="92" cy="79" rx="9" ry="7" fill="#2F6BFF" />
+    <svg width="130" height="150" viewBox="-12 -30 130 150" aria-hidden>
+      <g transform="translate(0 0) rotate(0) scale(1)">
+        <g>
+          <ellipse cx="9" cy="78" rx="10" ry="7" fill="#2F6BFF" transform="rotate(-28 9 78)" />
+          <ellipse cx="91" cy="78" rx="10" ry="7" fill="#2F6BFF" transform="rotate(28 91 78)" />
+          <path d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z" fill="#2F6BFF" />
+          <circle cx="36" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
+          <circle cx="64" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
+          <path d="M47 50 q3 -2.500 6 0" fill="none" stroke="#1B1B1B" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="38" cy="52" r="4.700" fill="#1B1B1B" />
+          <circle cx="66" cy="52" r="4.700" fill="#1B1B1B" />
+          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
+          <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
+          <g transform="rotate(26 96 66)">
+            <path d="M90 40 L96 27 L102 40Z" fill="#F3E4CF" />
+            <path d="M94 31.300 L96 27 L98 31.300Z" fill="#1B1B1B" />
+            <rect x="90" y="40" width="12" height="44" rx="1.500" fill="#FFCB52" />
+            <rect x="94" y="40" width="4" height="44" fill="#FFE09A" />
           </g>
+          <ellipse cx="92" cy="79" rx="9" ry="7" fill="#2F6BFF" />
         </g>
-      </svg>
-      <svg width="130" height="150" viewBox="-12 -30 130 150" aria-hidden>
-        <g transform="translate(0 0) rotate(0) scale(1)">
-          <g>
-            <rect x="25" y="-2" width="12" height="40" rx="4.500" fill="#FFCB52" />
-            <rect x="44" y="-14" width="12" height="40" rx="4.500" fill="#FFCB52" />
-            <rect x="63" y="-26" width="12" height="60" rx="4.500" fill="#FFCB52" />
-            <ellipse cx="9" cy="78" rx="10" ry="7" fill="#FF6A3D" transform="rotate(-28 9 78)" />
-            <ellipse cx="91" cy="78" rx="10" ry="7" fill="#FF6A3D" transform="rotate(28 91 78)" />
-            <path d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z" fill="#FF6A3D" />
-            <circle cx="37" cy="50" r="10" fill="#fff" />
-            <circle cx="63" cy="50" r="10" fill="#fff" />
-            <circle cx="40" cy="46.500" r="5.200" fill="#1B1B1B" />
-            <circle cx="66" cy="46.500" r="5.200" fill="#1B1B1B" />
-            <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FF9A7A" />
-            <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FF9A7A" />
-          </g>
-        </g>
-      </svg>
-    </>
+      </g>
+    </svg>
   );
 }

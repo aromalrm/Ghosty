@@ -5,7 +5,6 @@ import { APP_NAME } from "@/lib/constants";
 const SECTIONS = [
   { href: "#how", label: "How it works" },
   { href: "#content", label: "Content" },
-  { href: "#growth", label: "Growth" },
   { href: "#faq", label: "FAQ" },
 ];
 

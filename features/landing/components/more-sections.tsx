@@ -8,16 +8,16 @@ const NOTES = [
     text: "Talk for a minute on your walk home. Content finds the story and leaves out the rambling.",
   },
   {
-    title: "Bets, not busywork",
-    text: "Growth suggests one small test at a time, tells you why, and says when to stop.",
+    title: "Honest, not flattering",
+    text: "When an idea is weak, Content says so and offers a sharper angle.",
   },
   {
-    title: "They talk to each other",
-    text: "When Growth sees a topic landing, Content already has the follow-up drafted for you.",
+    title: "Nothing made up",
+    text: "No invented clients, numbers or quotes. If a post needs one, it leaves a gap and asks you.",
   },
   {
     title: "A memory you can edit",
-    text: "See everything both heads know about you. Correct a line once and it stays corrected.",
+    text: "See everything Content knows about you. Correct a line once and it stays corrected.",
   },
 ];
 
@@ -72,7 +72,7 @@ export function ContentSection() {
           ]}
         />
         <Link href="/hello" className="flex items-center gap-3.5 rounded-[18px] bg-warm py-3 pr-[22px] pl-3 hover:text-content-ink">
-          <Mascot head="content" size={48} />
+          <Mascot size={48} />
           <span className="flex flex-col gap-0.5">
             <strong className="text-base font-semibold">Write a post</strong>
             <span className="text-[15px] text-[#666666]">Open the screen</span>
@@ -99,63 +99,6 @@ export function ContentSection() {
   );
 }
 
-export function GrowthSection() {
-  return (
-    <section id="growth" className={sectionClasses}>
-      <div className="flex flex-col items-start gap-[26px]">
-        <p className="text-base font-semibold text-growth-ink">Head of Growth</p>
-        <h2 className={headingClasses}>Always looking up. Never hand-waving.</h2>
-        <p className="text-lg leading-normal text-[#555555]">
-          It watches what your audience does and brings you the next thing to try, with the reason in
-          one sentence.
-        </p>
-        <Bullets
-          items={[
-            { label: "One clear bet each week", colour: "bg-growth" },
-            { label: "Results in plain English", colour: "bg-yes" },
-            { label: "Alerts when your niche moves", colour: "bg-butter" },
-          ]}
-        />
-        <Link href="/hello" className="flex items-center gap-3.5 rounded-[18px] bg-warm py-3 pr-[22px] pl-3 hover:text-content-ink">
-          <Mascot head="growth" size={48} />
-          <span className="flex flex-col gap-0.5">
-            <strong className="text-base font-semibold">See this week&apos;s bets</strong>
-            <span className="text-[15px] text-[#666666]">Open the screen</span>
-          </span>
-        </Link>
-      </div>
-      <div className="flex flex-col gap-3.5 rounded-[28px] bg-growth-soft px-8 py-11">
-        <div className="flex flex-col gap-[18px] rounded-3xl bg-white p-6">
-          <div className="flex items-center justify-between gap-3">
-            <strong className="text-lg font-semibold">Question vs. statement</strong>
-            <span className="rounded-full bg-[#D8F5EA] px-3 py-1.5 text-sm font-semibold text-[#0B5B42]">Running</span>
-          </div>
-          <div className="flex flex-col gap-3 text-[15px] font-medium">
-            <div className="flex flex-col gap-[7px]">
-              <span>Opens with a question</span>
-              <span className="block h-4 rounded-lg bg-warm">
-                <span className="block h-4 w-[78%] rounded-lg bg-growth" />
-              </span>
-            </div>
-            <div className="flex flex-col gap-[7px]">
-              <span>Opens with a statement</span>
-              <span className="block h-4 rounded-lg bg-warm">
-                <span className="block h-4 w-[46%] rounded-lg bg-butter" />
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-end gap-3">
-          <Mascot head="growth" size={52} />
-          <div className="rounded-[24px_24px_24px_6px] bg-white px-5 py-4 text-base leading-[1.45]">
-            Questions are ahead. Two more posts and I&apos;ll be sure enough to call it.
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Divider() {
   return <div className="mx-auto h-px max-w-[976px] bg-line" />;
 }
@@ -170,8 +113,8 @@ const FAQS = [
     answer: "Paste in a few posts you're proud of. It learns from those, and from every edit you make.",
   },
   {
-    question: "Do I need both heads?",
-    answer: "You can start with one and bring the other in when you're ready.",
+    question: "Which networks does it post to?",
+    answer: "LinkedIn and X to start. You approve every post before it goes out.",
   },
 ];
 
@@ -209,17 +152,16 @@ export function ClosingCta() {
     <section className="mx-auto max-w-[1024px] px-6 pb-[88px]">
       <div className="flex flex-col items-center gap-7 overflow-hidden rounded-[36px] bg-black px-8 pt-[72px] text-center text-white">
         <h2 className="font-display text-[clamp(38px,5vw,60px)] leading-[1.04] font-medium tracking-[-0.05em]">
-          Put your heads together.
+          Your next post starts here.
         </h2>
         <Link
           href="/hello"
           className="flex min-h-[50px] items-center rounded-full bg-white px-7 text-[17px] font-semibold text-ink"
         >
-          Meet your team
+          Say hello
         </Link>
-        <div aria-hidden className="mt-3 flex h-[170px] gap-2.5">
-          <Mascot head="content" size={220} />
-          <Mascot head="growth" size={220} />
+        <div aria-hidden className="mt-3 flex h-[170px]">
+          <Mascot size={220} />
         </div>
       </div>
     </section>

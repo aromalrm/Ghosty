@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 
 test("landing page leads to the Hello screen and on to sign-up", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Two heads are better than one." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your stories, written in your voice." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/sign-in");
 
-  await page.getByRole("link", { name: "Meet your team" }).first().click();
+  await page.getByRole("link", { name: "Say hello" }).first().click();
   await expect(page).toHaveURL(/\/hello$/);
-  await expect(page.getByRole("heading", { name: "Hello from both of us." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello, I'm your head of content." })).toBeVisible();
 
   await page.getByRole("link", { name: "Say hello" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);

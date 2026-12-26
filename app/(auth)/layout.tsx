@@ -3,7 +3,7 @@ import { ChevronLeftIcon } from "@/components/brand/icons";
 import { Mascot } from "@/components/brand/mascot";
 import { Screen } from "@/components/brand/screen";
 
-// Sign-in and sign-up share the dark app look: back button, both heads, then the form.
+// Sign-in and sign-up share the dark app look: back button, the mascot, then the form.
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <Screen>
@@ -15,10 +15,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         >
           <ChevronLeftIcon size={20} />
         </Link>
-        <span aria-hidden className="flex">
-          <Mascot head="content" size={52} />
-          <Mascot head="growth" size={52} />
-        </span>
+        <Mascot size={52} />
         <span className="w-11" />
       </header>
       {children}

@@ -78,7 +78,7 @@
   --color-ring: var(--ring);
 }
 
-/* Brand colours. Use them as Tailwind classes, for example bg-content or text-growth-ink. */
+/* Brand colours. Use them as Tailwind classes, for example bg-content or text-orange-ink. */
 @theme {
   /* The design leaves line height at the browser's "normal" unless a block sets one
      (leading-normal, leading-[1.4] and so on). Tailwind's size classes would add their own. */
@@ -97,9 +97,8 @@
   --color-content: #2f6bff;
   --color-content-ink: #1f5eff;
   --color-content-soft: #e9f0ff;
-  --color-growth: #ff6a3d;
-  --color-growth-ink: #b53d14;
-  --color-growth-soft: #ffede5;
+  --color-orange: #ff6a3d;
+  --color-orange-ink: #b53d14;
   --color-yes: #2cc295;
   --color-yes-strong: #1fa97f;
   --color-yes-ink: #0e1f19;

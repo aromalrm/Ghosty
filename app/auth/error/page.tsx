@@ -10,7 +10,7 @@ export default function AuthErrorPage() {
   return (
     <Screen>
       <ScreenTitle>That link didn&apos;t work</ScreenTitle>
-      <HeadBubble head="content">
+      <HeadBubble>
         It may have expired or already been used. Sign in, or create your account again to get a new
         link.
       </HeadBubble>

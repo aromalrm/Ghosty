@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// A coloured circle holding an icon: blue for Write, orange for Test, green for Find,
+// A coloured circle holding an icon: blue for Write, orange for Schedule, green for Find,
 // pink for Review, butter for mornings and violet for evenings.
 export const ACTION_COLOURS = {
   write: "bg-content text-white",
-  test: "bg-growth text-ink",
+  schedule: "bg-orange text-ink",
   find: "bg-yes-strong text-white",
   review: "bg-pink-strong text-white",
   morning: "bg-butter text-ink",

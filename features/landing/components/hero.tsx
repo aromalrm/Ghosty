@@ -1,31 +1,31 @@
 import Link from "next/link";
-import { HeroMascotPair, HeroSceneLeft, HeroSceneRight } from "./hero-scenes";
+import { HeroMascot, HeroSceneLeft, HeroSceneRight } from "./hero-scenes";
 
 export function Hero() {
   return (
     <section className="relative mx-auto flex min-h-[600px] max-w-[1440px] items-center justify-center px-6 pt-6 pb-[72px]">
-      {/* The two ghost scenes need room either side; below 1180px a smaller pair sits above the headline instead. */}
+      {/* The two ghost scenes need room either side; below 1180px one ghost sits above the headline instead. */}
       <div aria-hidden className="absolute top-0 left-0 h-[580px] w-[430px] max-[1180px]:hidden">
         <HeroSceneLeft />
       </div>
 
       <div className="relative flex max-w-[600px] flex-col items-center gap-[26px] text-center">
         <div aria-hidden className="hidden gap-1 max-[1180px]:flex">
-          <HeroMascotPair />
+          <HeroMascot />
         </div>
         <h1 className="font-display text-[clamp(46px,6vw,78px)] leading-[1.02] font-medium tracking-[-0.05em] text-balance">
-          Two heads are better than one.
+          Your stories, written in your voice.
         </h1>
         <p className="max-w-[440px] text-lg leading-normal text-pretty text-[#555555]">
-          An AI head of growth and an AI head of content. One finds your next move. The other writes
-          it in your voice.
+          An AI head of content. You tell it what happened. It asks one good question, then
+          writes the post the way you would.
         </p>
         <div className="flex flex-wrap justify-center gap-3.5">
           <Link
             href="/hello"
             className="flex min-h-[50px] items-center rounded-full bg-app-card px-[26px] text-[17px] font-medium text-white"
           >
-            Meet your team
+            Say hello
           </Link>
           <Link
             href="/chat"

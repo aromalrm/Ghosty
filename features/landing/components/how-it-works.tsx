@@ -33,19 +33,24 @@ const ASKS = [
     icon: <path d="M3 15 l1 -4 L12.500 2.500 l3 3 L7 14z" fill="#fff" />,
   },
   {
-    title: "Test",
-    text: "Run a small growth bet and learn what moves people.",
-    colour: "bg-growth",
-    icon: <path d="M3 15 V10 M9 15 V6 M15 15 V2" stroke="#fff" strokeWidth="3" strokeLinecap="round" />,
-  },
-  {
     title: "Find",
-    text: "Spot people and topics worth your time this week.",
+    text: "Spot topics worth writing about this week.",
     colour: "bg-yes-strong",
     icon: (
       <>
         <circle cx="7.500" cy="7.500" r="5" fill="none" stroke="#fff" strokeWidth="2.500" />
         <path d="M11.500 11.500 L16 16" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    title: "Schedule",
+    text: "Pick a time. Nothing goes out until you approve it.",
+    colour: "bg-orange",
+    icon: (
+      <>
+        <circle cx="9" cy="9" r="6.500" fill="none" stroke="#fff" strokeWidth="2.500" />
+        <path d="M9 5.500 V9 l2.300 1.500" fill="none" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ),
   },
@@ -87,12 +92,12 @@ export function HowItWorks() {
   return (
     <section id="how" className="mx-auto flex max-w-[1024px] flex-col gap-14 px-6 pt-[72px] pb-[88px]">
       <h2 className="text-center font-display text-[clamp(34px,4vw,46px)] leading-[1.1] font-medium tracking-[-0.045em] text-balance">
-        A growth team that fits in one chat.
+        A content team that fits in one chat.
       </h2>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(290px,100%),1fr))] gap-7">
         <FeatureCard
           title="Simple"
-          text="Four things you can ask for. Say it or type it, and the right head picks it up."
+          text="Four things you can ask for. Say it or type it, and Content picks it up."
           className="row-span-2 gap-7 overflow-hidden"
         >
           <div className="mt-[26px] mr-[-40px] ml-[26px] flex flex-col gap-[3px] rounded-[30px] bg-black p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.12)]">
@@ -193,7 +198,7 @@ export function HowItWorks() {
                 />
               </svg>
             </span>
-            <Mascot head="growth" size={96} />
+            <Mascot size={96} />
             <span className="grid size-[70px] shrink-0 place-items-center rounded-full bg-content">
               <svg width="32" height="32" viewBox="0 0 32 32">
                 <path d="M27 19 A12 12 0 1 1 14 5 A9.500 9.500 0 0 0 27 19Z" fill="#fff" />

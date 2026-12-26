@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           goals: string | null
           id: string
+          off_limits_topics: string
           onboarding_status: string
           role: string | null
           timezone: string
@@ -32,6 +33,7 @@ export type Database = {
           created_at?: string
           goals?: string | null
           id?: string
+          off_limits_topics?: string
           onboarding_status?: string
           role?: string | null
           timezone?: string
@@ -43,9 +45,44 @@ export type Database = {
           created_at?: string
           goals?: string | null
           id?: string
+          off_limits_topics?: string
           onboarding_status?: string
           role?: string | null
           timezone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      source_posts: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          metrics: NonNullable<Json>
+          network: string
+          posted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          metrics?: NonNullable<Json>
+          network?: string
+          posted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          metrics?: NonNullable<Json>
+          network?: string
+          posted_at?: string | null
           updated_at?: string
           user_id?: string
         }

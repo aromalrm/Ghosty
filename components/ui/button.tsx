@@ -13,7 +13,6 @@ export const buttonVariants = cva(
         primary: "bg-primary text-primary-foreground hover:opacity-90",
         quiet: "bg-quiet text-ink hover:bg-[#e2dfd6] dark:bg-app-raised dark:text-white dark:hover:bg-app-line",
         approve: "bg-yes text-yes-ink hover:opacity-90",
-        growth: "bg-growth text-ink hover:opacity-90",
         ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
       },
       size: {

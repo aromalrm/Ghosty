@@ -9,7 +9,7 @@ export default function SignInPage() {
   return (
     <AuthPage
       title="Sign in"
-      description="Welcome back. Your heads kept your drafts warm."
+      description="Welcome back. Your drafts are where you left them."
       switchPrompt="No account yet?"
       switchLabel="Create one"
       switchHref="/sign-up"

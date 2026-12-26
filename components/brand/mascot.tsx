@@ -1,29 +1,20 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export type Head = "content" | "growth";
-
-const HEADS: Record<Head, { src: string; name: string }> = {
-  content: { src: "/mascots/content.svg", name: "Head of Content" },
-  growth: { src: "/mascots/growth.svg", name: "Head of Growth" },
-};
-
 type MascotProps = {
-  head: Head;
   size: number;
   className?: string;
-  // Most mascots sit next to their name, so they are decorative by default.
+  // The mascot usually sits next to its name, so it is decorative by default.
   decorative?: boolean;
 };
 
-// The two heads. The files in public/mascots are the canvas originals, unchanged.
+// The Head of Content mascot. public/mascots/content.svg is the canvas original, unchanged.
 // `unoptimized` serves the SVG as is, since there is nothing to resize.
-export function Mascot({ head, size, className, decorative = true }: MascotProps) {
-  const { src, name } = HEADS[head];
+export function Mascot({ size, className, decorative = true }: MascotProps) {
   return (
     <Image
-      src={src}
-      alt={decorative ? "" : name}
+      src="/mascots/content.svg"
+      alt={decorative ? "" : "Head of Content"}
       width={size}
       height={size}
       unoptimized

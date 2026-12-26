@@ -3,15 +3,10 @@ import Link from "next/link";
 import { Mascot } from "@/components/brand/mascot";
 import { Screen } from "@/components/brand/screen";
 
-export const metadata: Metadata = { title: "Meet your team" };
-
-const HEADS = [
-  { head: "content", name: "Head of Content", line: "Writes posts that sound like you." },
-  { head: "growth", name: "Head of Growth", line: "Finds the next thing worth trying." },
-] as const;
+export const metadata: Metadata = { title: "Say hello" };
 
 // The "1 Hello" artboard (docs/design/canvas/Onboarding.dc.html). Public: the landing
-// page's "Meet your team" buttons lead here, and it hands off to sign-up or sign-in.
+// page's "Say hello" buttons lead here, and it hands off to sign-up or sign-in.
 export default function HelloPage() {
   return (
     <Screen className="overflow-hidden">
@@ -30,33 +25,27 @@ export default function HelloPage() {
             strokeLinejoin="round"
           />
         </svg>
-        {/* The two mascots overlap a little, as in the design. */}
         <div className="relative mx-auto h-full max-w-[390px]">
-          <Mascot head="content" size={186} className="absolute top-24 left-6" />
-          <Mascot head="growth" size={186} className="absolute top-24 right-[18px]" />
+          <Mascot size={186} className="absolute top-24 left-1/2 -translate-x-1/2" />
         </div>
       </div>
 
       <div className="flex flex-col gap-2.5 px-3 pt-1.5 text-center">
         <h1 className="font-display text-[34px] leading-[1.1] font-medium tracking-[-0.04em] text-balance">
-          Hello from both of us.
+          Hello, I&apos;m your head of content.
         </h1>
         <p className="text-[17px] leading-[1.45] text-app-muted">
-          You do the work worth talking about. We&apos;ll handle the talking.
+          You do the work worth talking about. I&apos;ll handle the talking.
         </p>
       </div>
 
-      <ul className="flex flex-col gap-2">
-        {HEADS.map((item) => (
-          <li key={item.head} className="flex items-center gap-3.5 rounded-3xl bg-app-card px-[18px] py-4">
-            <Mascot head={item.head} size={52} />
-            <div className="flex flex-col gap-[3px]">
-              <strong className="text-[17px] font-semibold">{item.name}</strong>
-              <span className="text-[15px] leading-[1.35] text-app-muted">{item.line}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="flex items-center gap-3.5 rounded-3xl bg-app-card px-[18px] py-4">
+        <Mascot size={52} />
+        <div className="flex flex-col gap-[3px]">
+          <strong className="text-[17px] font-semibold">Head of Content</strong>
+          <span className="text-[15px] leading-[1.35] text-app-muted">Writes posts that sound like you.</span>
+        </div>
+      </div>
 
       <div className="mt-auto flex flex-col gap-1.5">
         <Link

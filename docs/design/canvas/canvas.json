@@ -72,24 +72,6 @@
    "radius": 44,
    "is_interactive": true
   },
-  "Growth.dc.html": {
-   "x": 2110,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "7 Growth bet",
-   "radius": 44,
-   "is_interactive": true
-  },
-  "Experiment.dc.html": {
-   "x": 2580,
-   "y": 1224,
-   "w": 390,
-   "h": 844,
-   "title": "8 Set it up",
-   "radius": 44,
-   "is_interactive": true
-  },
   "Insights.dc.html": {
    "x": 3050,
    "y": 1224,
@@ -124,8 +106,6 @@
   "Draft.dc.html",
   "Schedule.dc.html",
   "Status.dc.html",
-  "Growth.dc.html",
-  "Experiment.dc.html",
   "Insights.dc.html",
   "Rituals.dc.html",
   "Components.dc.html"
