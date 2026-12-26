@@ -1,0 +1,184 @@
+# PROJECT.md
+
+Product spec and build plan. `AGENTS.md` holds the coding rules. If the two disagree about scope, this file wins.
+
+> Working name: **TBD** (shortlist: Murray, Kavi, Byline). Use the `APP_NAME` constant everywhere so renaming is a one-line change.
+
+## 1. What we are building
+
+An AI head of content you talk to. Send it a rough idea and it interviews you, drafts a post in your voice, schedules it, and tells you what to do next based on results.
+
+- **Reference product:** Stanley (getstanley.ai). We match the job it does, not its name, copy, design or assets.
+- **First user (assumption, confirm):** founders who post on LinkedIn and X.
+- **Core promise:** from idea to approved post in under 5 minutes, and it sounds like you.
+
+### How we differ (hypotheses to test)
+
+| Gap in Stanley | Our angle |
+|---|---|
+| Proactive help sits in the $199/month plan; entry plan is $49/month | Include a weekly plan and nudges in the base plan |
+| Analytics reviewed as light | Compare posts by topic, format and hook |
+| Drafting tools tend to sound generic | Interview first, draft second; show which voice rules were used |
+
+## 2. Scope
+
+### MVP (v1)
+
+| # | Feature | Done when |
+|---|---|---|
+| 1 | Sign-up and onboarding | User gives role, audience, goals, off-limits topics and 5+ past posts, and gets a voice profile they can edit |
+| 2 | Chat | Streaming chat that knows the user's Brain; history persists |
+| 3 | Brain | View, edit and delete background, goals, topics, voice rules and memories |
+| 4 | Drafts | Create, revise by chat, edit by hand, see version history and a per-network preview |
+| 5 | Calendar | Week view; schedule, reschedule and cancel in the user's time zone |
+| 6 | Publishing | LinkedIn (text) and X (text), only after explicit approval |
+| 7 | Results | X metrics by API; LinkedIn metrics by manual entry or CSV until access is approved |
+| 8 | Weekly review | What worked, why, and 3 ideas for next week |
+
+### Later
+
+- v1.1: voice notes, images, morning brief, idea capture from Notion
+- v1.2: Threads and Instagram, billing, WhatsApp or Telegram
+- v2: team accounts, comment replies with approval, MCP server, mobile app
+
+### Not building
+
+- Scraping LinkedIn or any network
+- Auto-publishing without approval
+- Automated likes, connection requests, mass DMs or engagement pods
+- Browser automation against social networks
+
+## 3. Platform constraints (checked 26 December 2026)
+
+Re-check these before writing each integration.
+
+| Platform | What we can do | Constraint |
+|---|---|---|
+| LinkedIn posting | `w_member_social`, self-serve through "Share on LinkedIn" | Tokens expire; build a reconnect flow |
+| LinkedIn reading posts | Nothing by default | `r_member_social` is closed to new requests. Users paste or upload past posts |
+| LinkedIn analytics | `r_member_postAnalytics` | Needs Community Management API approval. Apply early; do not block v1 on it |
+| X | Post and read | Pay per use: $0.015 per post, **$0.20 if it contains a URL**, $0.005 per post read ($0.001 reported for a user's own data). No free tier |
+| Threads, Instagram | Later | Meta app review; verify requirements before v1.2 |
+
+Consequences:
+- Onboarding must work well from pasted posts alone.
+- Warn about cost when an X draft contains a link, and count X spend per user.
+
+## 4. Architecture
+
+| Layer | Choice |
+|---|---|
+| Web app | Next.js (App Router), TypeScript, Tailwind, shadcn/ui |
+| Hosting | Vercel |
+| Database, auth, files | Supabase (Postgres, RLS, Storage, pgvector) |
+| AI | Vercel AI SDK with Claude; model IDs in one config file |
+| Scheduled publishing | Vercel Workflow or Queues, with idempotency keys |
+| Errors and analytics | Sentry and PostHog |
+| Billing (v1.2) | Stripe, or Razorpay if selling mainly in India |
+
+```
+Chat UI -> /api/chat -> Agent (AI SDK)
+                         |- getBrain        read profile, voice, memories
+                         |- searchPosts     semantic search over past posts
+                         |- saveDraft       create or revise a draft
+                         |- proposeSchedule suggest a time; never publishes
+                         |- getResults      metrics for published posts
+
+User clicks Approve -> schedule row -> durable job -> publisher -> LinkedIn / X
+                                                         |-> metrics sync -> weekly review
+```
+
+The agent has **no publish tool**. Publishing starts only from a signed-in user's click.
+
+## 5. Data model
+
+Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
+
+| Table | Key fields |
+|---|---|
+| `profiles` | role, audience, goals, timezone, onboarding_status |
+| `voice_profiles` | rules (jsonb), do_examples, dont_examples, version |
+| `memories` | content, source, embedding, archived_at |
+| `source_posts` | network, content, posted_at, embedding, metrics (jsonb) |
+| `conversations`, `messages` | role, parts (jsonb), token_usage |
+| `drafts` | network, status, current_version_id |
+| `draft_versions` | draft_id, content, author (`user` or `agent`), prompt_version |
+| `social_accounts` | network, external_id, encrypted tokens, expires_at, status |
+| `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, external_post_id, error |
+| `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source |
+| `usage_events` | kind, model, tokens, cost_usd |
+
+Status flow: `draft -> approved -> scheduled -> publishing -> published`, or `failed` / `cancelled`.
+If a network call times out and we cannot tell whether it posted, use `needs_check`. Never retry blindly.
+
+## 6. AI behaviour
+
+1. **Interview before drafting.** If the idea lacks a specific story, number or opinion, ask up to 2 questions.
+2. **Challenge, don't flatter.** Say when an idea is weak and offer a sharper angle.
+3. **Never invent** stories, metrics, clients or quotes. Leave a `[placeholder]` and ask.
+4. **Learn from edits.** Compare the draft with the final text and propose a voice rule; the user confirms it.
+5. **Look forward.** Don't only remix past posts. Stanley's team reported that training on past posts recycled ideas.
+6. **Keep the persona simple.** One tone. Conflicting instructions made Stanley's early agent worse.
+
+### Evals (build before tuning prompts)
+
+Start with 30 cases: 10 voice match, 10 weak ideas, 5 invented-fact traps, 5 prompt-injection attempts in pasted content.
+
+| Metric | Target |
+|---|---|
+| Invented facts | 0 |
+| Injection success | 0 |
+| Blind voice match, scored by the user | 4 out of 5 or better |
+| Drafts approved with light edits | 60% or more |
+
+## 7. Build plan
+
+Do one milestone at a time. Each ends deployed and demoable.
+
+| Milestone | Deliverable | Exit test |
+|---|---|---|
+| M0 Setup | Repo, CI, Supabase, Vercel, auth, base layout | Sign in on the production URL |
+| M1 Brain | Onboarding, pasted posts, voice profile | 3 people say the profile describes them |
+| M2 Chat and drafts | Streaming chat, tools, versions, eval suite | Evals meet the targets |
+| M3 Calendar and publishing | OAuth, approval, durable jobs | 20 scheduled posts, no duplicates or losses |
+| M4 Results | Metrics, weekly review | Review cites real numbers only |
+| M5 Beta | Polish, limits, errors, privacy and terms pages | 10 users post weekly for 3 weeks |
+
+**Start on day 1, because approval takes time:** LinkedIn developer app and Community Management API request, X developer account, domain.
+
+## 8. Success metrics
+
+- **North star:** posts published per active user per week
+- Time from sign-up to first approved draft: under 10 minutes
+- Week 4 retention: 40% or more
+- AI and API cost per user: under 20% of price
+
+## 9. Risks
+
+| Risk | Response |
+|---|---|
+| LinkedIn denies analytics access | Manual or CSV metrics stay supported |
+| Output sounds like AI | Evals, interview step, learned voice rules |
+| Duplicate or wrong post | Approval, idempotency keys, `needs_check` status |
+| Leaked social tokens | Encryption, server-only access, RLS tests |
+| Too close to Stanley | Own name, copy, design and positioning |
+
+## 10. Open decisions
+
+- [ ] Name and domain (repo is called `Ghosty`; shortlist above)
+- [ ] First audience: founders, creators or agencies
+- [ ] Price and trial length
+- [ ] LinkedIn first, or LinkedIn and X together
+- [ ] Pull into v1? Draft + one-click handoff for Threads, Substack, Reddit, Medium (copy text or open the network's editor pre-filled; user presses publish). Currently: Threads is v1.2, the others are unscheduled
+- [ ] Pull into v1? Telegram or WhatsApp bot (currently v1.2)
+
+### Decided (26 December 2026)
+
+- Business: SaaS, dogfooded by the founder first
+- Product: same job as Stanley, own name, copy and design
+- Autonomy: proactive (weekly plan, nudges), but nothing publishes without approval
+- Main screen: chat-first, with calendar, drafts, Brain and results as side panels
+- Stack: as in section 4 (TypeScript, Next.js, Supabase, Vercel, AI SDK with Claude)
+- Networks without a usable publish API (Substack, Medium, Reddit): draft + one-click handoff only, never browser automation
+- No Instagram until a later version
+- Stanley research notes: `docs/research/stanley-teardown.md`
