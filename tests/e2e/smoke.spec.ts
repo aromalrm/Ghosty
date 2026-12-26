@@ -1,11 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { APP_NAME } from "@/lib/constants";
 
-test("landing page links to sign-in and sign-up", async ({ page }) => {
+test("landing page leads to the Hello screen and on to sign-up", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: APP_NAME })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Create an account" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Two heads are better than one." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/sign-in");
+
+  await page.getByRole("link", { name: "Meet your team" }).first().click();
+  await expect(page).toHaveURL(/\/hello$/);
+  await expect(page.getByRole("heading", { name: "Hello from both of us." })).toBeVisible();
+
+  await page.getByRole("link", { name: "Say hello" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
 });
 
 test("signed-out visitors are sent from /chat to sign-in", async ({ page }) => {

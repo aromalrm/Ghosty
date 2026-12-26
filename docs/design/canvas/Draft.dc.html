@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your draft</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Onest:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}a:hover{opacity:.86}
+button{font-family:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, Arial, sans-serif; background: #000000; color: #FFFFFF; padding: 40px 20px 28px; display: flex; flex-direction: column; gap: 22px; position: relative; overflow: hidden">
+<header style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><a href="Home.dc.html" aria-label="Back" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #1E1E1E; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><strong style="font-size: 17px; font-weight: 600">Draft</strong><span style="width: 44px"></span></header>
+<div style="display: flex; gap: 10px; align-items: flex-end"><img src="/_blob/feed05b48e774f8e64dcd2dea47713a9" alt="" style="flex: none; width: 48px; height: 48px; "><div style="border-radius: 22px 22px 22px 6px; background: #1E1E1E; padding: 14px 18px; font-size: 16px; line-height: 1.4">{{ note }}</div></div>
+<article style="border-radius: 28px; background: #FFFFFF; color: #1B1B1B; padding: 24px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 50%; background: #FFCB52; display: grid; place-items: center; font-weight: 600; font-size: 16px">You</span><span style="display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 16px; font-weight: 600">Your name</strong><span style="font-size: 14px; color: #666666">Draft for LinkedIn and X</span></span></div>
+<p style="margin: 0; min-height: 250px; white-space: pre-line; font-size: 18px; line-height: 1.5">{{ text }}</p></article>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ tones }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 46px; border-radius: 99px; font-size: 15px; font-weight: 600; background: {{ t.bg }}; color: #FFFFFF">{{ t.label }}</button></sc-for></div>
+<div style="margin-top: auto; display: flex"><a href="Schedule.dc.html" style="box-sizing: border-box; min-height: 54px; border-radius: 99px; background: #FFFFFF; color: #1B1B1B; font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: 1">Looks good</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { tone: 'As told' };
+renderVals() {
+const all = {
+'As told': ["Here's how you told it, tidied up.", "We don't have a free plan.\n\nA customer asked me why today. So I told her the truth: free users would get our worst support, and I'd hate that.\n\nShe paid that afternoon.\n\nWhat's the most honest thing you've said on a sales call?"],
+'Shorter': ['Cut it to the part people repeat.', "A customer asked why we have no free plan.\n\n\u201cBecause you'd get our worst support.\u201d\n\nShe paid that afternoon."],
+'Bolder': ['Stronger opening. Still true.', "Free plans are a polite way to ignore people.\n\nWe don't have one. A customer asked why, and I said free users would get our worst support.\n\nShe paid that afternoon.\n\nWho are you quietly ignoring?"]
+};
+const s = this.state.tone;
+return { note: all[s][0], text: all[s][1], tones: Object.keys(all).map((label) => ({ label, on: s === label, bg: s === label ? '#2F6BFF' : '#1E1E1E', pick: () => this.setState({ tone: label }) })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-26T06:10:00Z"
+ },
+ "title": "Two Heads: growth and content app",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 5290,
+   "title": "Website",
+   "expand": "fill"
+  },
+  "Onboarding.dc.html": {
+   "x": 1640,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 Hello",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 2110,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 Today",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "New.dc.html": {
+   "x": 2580,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 New",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Draft.dc.html": {
+   "x": 3050,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 Draft",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Schedule.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5 Schedule",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Status.dc.html": {
+   "x": 1640,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "6 Queue",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Growth.dc.html": {
+   "x": 2110,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "7 Growth bet",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Experiment.dc.html": {
+   "x": 2580,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "8 Set it up",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Insights.dc.html": {
+   "x": 3050,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "9 Review",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Rituals.dc.html": {
+   "x": 3520,
+   "y": 1224,
+   "w": 390,
+   "h": 844,
+   "title": "10 Rituals",
+   "radius": 44,
+   "is_interactive": true
+  },
+  "Components.dc.html": {
+   "x": 1640,
+   "y": 2448,
+   "w": 2270,
+   "h": 880,
+   "title": "Components"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Onboarding.dc.html",
+  "Home.dc.html",
+  "New.dc.html",
+  "Draft.dc.html",
+  "Schedule.dc.html",
+  "Status.dc.html",
+  "Growth.dc.html",
+  "Experiment.dc.html",
+  "Insights.dc.html",
+  "Rituals.dc.html",
+  "Components.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 1640,
+   "y": -260,
+   "text": "From idea to approved post",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "t2": {
+   "x": 1640,
+   "y": 964,
+   "text": "From approved post to next bet",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

@@ -182,3 +182,5 @@ Do one milestone at a time. Each ends deployed and demoable.
 - Networks without a usable publish API (Substack, Medium, Reddit): draft + one-click handoff only, never browser automation
 - No Instagram until a later version
 - Stanley research notes: `docs/research/stanley-teardown.md`
+- Design: the founder's "Two heads" canvas, saved in `docs/design/` (landing page, Hello screen, app screens, components). Product name stays Ghosty
+- Head of Growth (growth bets, Find, Review, rituals) is planned as a second head after M4. The landing page describes both heads; v1 builds only Head of Content

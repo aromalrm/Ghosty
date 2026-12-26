@@ -3,59 +3,61 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui neutral theme. Visual direction is still open; change colours here. */
+/*
+ * Ghosty design tokens, from the Components artboard in docs/design/canvas.
+ * The marketing site is light. The signed-in app and auth screens are dark: they sit
+ * inside an element with the `dark` class, which swaps the shadcn variables below.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 1rem;
+  --background: #ffffff;
+  --foreground: #1b1b1b;
+  --card: #faf9f6;
+  --card-foreground: #1b1b1b;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1b;
+  --primary: #1b1b1b;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f4f0;
+  --secondary-foreground: #1b1b1b;
+  --muted: #f5f4f0;
+  --muted-foreground: #666666;
+  --accent: #f5f4f0;
+  --accent-foreground: #1b1b1b;
+  --destructive: #c4321a;
+  --border: #eeece7;
+  --input: #eae8e1;
+  --ring: #2f6bff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-  }
+.dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #161616;
+  --card-foreground: #ffffff;
+  --popover: #161616;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #1b1b1b;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #ffffff;
+  --muted: #1e1e1e;
+  --muted-foreground: #ababab;
+  --accent: #1e1e1e;
+  --accent-foreground: #ffffff;
+  --destructive: #ff8a70;
+  --border: #2b2b2b;
+  --input: #2b2b2b;
+  --ring: #7fa4ff;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: var(--font-inter), Arial, sans-serif;
+  --font-display: var(--font-onest), Arial, sans-serif;
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -76,11 +78,71 @@
   --color-ring: var(--ring);
 }
 
+/* Brand colours. Use them as Tailwind classes, for example bg-content or text-growth-ink. */
+@theme {
+  /* The design leaves line height at the browser's "normal" unless a block sets one
+     (leading-normal, leading-[1.4] and so on). Tailwind's size classes would add their own. */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+
+  --color-ink: #1b1b1b;
+  --color-warm: #f5f4f0;
+  --color-paper: #faf9f6;
+  --color-quiet: #eae8e1;
+  --color-line: #eeece7;
+  --color-content: #2f6bff;
+  --color-content-ink: #1f5eff;
+  --color-content-soft: #e9f0ff;
+  --color-growth: #ff6a3d;
+  --color-growth-ink: #b53d14;
+  --color-growth-soft: #ffede5;
+  --color-yes: #2cc295;
+  --color-yes-strong: #1fa97f;
+  --color-yes-ink: #0e1f19;
+  --color-yes-text: #0f7a59;
+  --color-butter: #ffcb52;
+  --color-pink: #ff8db4;
+  --color-pink-strong: #e8558a;
+  --color-violet: #8c6be8;
+  --color-app-card: #161616;
+  --color-app-raised: #1e1e1e;
+  --color-app-line: #2b2b2b;
+  --color-app-muted: #ababab;
+}
+
 @layer base {
+  html {
+    line-height: normal;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* The floating ghosts on the landing page. Off for people who ask for less motion. */
+@keyframes bob {
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bob,
+  .bob2 {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .bob {
+    animation: bob 5s ease-in-out infinite;
+  }
+  .bob2 {
+    animation: bob 6s ease-in-out -2s infinite;
   }
 }

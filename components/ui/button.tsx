@@ -2,27 +2,30 @@ import type { ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-// shadcn/ui button. `buttonVariants` also styles links that should look like buttons.
+// Pill buttons from the Components artboard. `buttonVariants` also styles links that
+// should look like buttons: <Link className={buttonVariants({ variant: "quiet" })}>.
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap transition-[opacity,background-color] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        outline: "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        // Ink on light pages, white on the dark app. Follows the shadcn `primary` colour.
+        primary: "bg-primary text-primary-foreground hover:opacity-90",
+        quiet: "bg-quiet text-ink hover:bg-[#e2dfd6] dark:bg-app-raised dark:text-white dark:hover:bg-app-line",
+        approve: "bg-yes text-yes-ink hover:opacity-90",
+        growth: "bg-growth text-ink hover:opacity-90",
+        ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3",
-        lg: "h-10 px-6",
-        icon: "size-9",
+        lg: "min-h-[54px] px-7 text-lg",
+        md: "min-h-[50px] px-[26px] text-[17px] font-medium",
+        sm: "min-h-11 px-[18px] text-[15px] font-medium",
+        icon: "size-11 [&_svg]:size-5",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "primary",
+      size: "lg",
     },
   },
 );

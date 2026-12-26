@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your numbers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Onest:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}a:hover{opacity:.86}
+button{font-family:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, Arial, sans-serif; background: #000000; color: #FFFFFF; padding: 40px 20px 28px; display: flex; flex-direction: column; gap: 22px; position: relative; overflow: hidden">
+<header style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><a href="Home.dc.html" aria-label="Back" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #1E1E1E; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><strong style="font-size: 17px; font-weight: 600">Review</strong><span style="width: 44px"></span></header>
+<div style="display: flex; flex-direction: column; gap: 14px"><img src="/_blob/7f93b27355f02bf4f462d2e9717d08cf" alt="" style="flex: none; width: 60px; height: 60px; "><h1 style="margin: 0; font-family: Onest, Arial, sans-serif; font-weight: 500; font-size: 34px; line-height: 1.1; letter-spacing: -0.04em; text-wrap: balance">Questions are pulling ahead.</h1><p style="margin: 0; font-size: 17px; line-height: 1.45; color: #ABABAB">People answer when you ask. Tuesday's post did most of the work.</p></div>
+<div style="border-radius: 30px; background: #161616; padding: 20px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; color: #ABABAB">{{ day }}</span><span style="font-size: 17px; font-weight: 600">{{ count }} replies</span></div>
+<div style="display: flex; align-items: flex-end; gap: 8px; height: 196px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><button onClick="{{ b.pick }}" aria-label="{{ b.aria }}" aria-pressed="{{ b.on }}" style="flex: 1; min-width: 0; height: 196px; padding: 0; background: transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; color: {{ b.fg }}; font-size: 14px; font-weight: 600"><span style="display: block; border-radius: 12px; height: {{ b.h }}; background: {{ b.bg }}"></span>{{ b.d }}</button></sc-for></div></div>
+<a href="Draft.dc.html" style="border-radius: 26px; background: #161616; padding: 16px 18px; display: flex; align-items: center; gap: 14px"><img src="/_blob/feed05b48e774f8e64dcd2dea47713a9" alt="" style="flex: none; width: 44px; height: 44px; "><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 17px; font-weight: 600">Write a follow-up</strong><span style="font-size: 15px; color: #ABABAB">Based on Tuesday's post</span></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M9 5 L16 12 L9 19" fill="none" stroke="#ABABAB" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div style="margin-top: auto; display: flex"><a href="Growth.dc.html" style="box-sizing: border-box; min-height: 54px; border-radius: 99px; background: #FFFFFF; color: #1B1B1B; font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: 1">What should I try next?</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { i: 1 };
+renderVals() {
+const v = [6, 24, 9, 17, 11, 3, 5];
+const n = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const i = this.state.i;
+return { day: n[i], count: v[i], bars: v.map((x, k) => ({ d: n[k][0], h: Math.round(x * 6.8) + 'px', on: k === i, bg: k === i ? '#FF6A3D' : '#3A3A3A', fg: k === i ? '#FFFFFF' : '#ABABAB', aria: n[k] + ', ' + x + ' replies', pick: () => this.setState({ i: k }) })) };
+}
+}
+</script>
+</body>
+</html>

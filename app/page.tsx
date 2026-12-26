@@ -1,26 +1,36 @@
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { Hero } from "@/features/landing/components/hero";
+import { HowItWorks } from "@/features/landing/components/how-it-works";
+import {
+  ClosingCta,
+  ContentSection,
+  Divider,
+  Faq,
+  GrowthSection,
+  NotesSection,
+  SiteFooter,
+} from "@/features/landing/components/more-sections";
+import { SiteHeader } from "@/features/landing/components/site-header";
+import { ThreadSection } from "@/features/landing/components/thread-section";
 
+// The marketing site, built from the Website artboard in docs/design/canvas/Main.dc.html.
+// The Growth sections describe a planned head (see PROJECT.md); only Content is in v1.
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-24 text-center">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{APP_NAME}</h1>
-        <p className="text-lg text-muted-foreground">{APP_TAGLINE}</p>
-        <p className="mx-auto max-w-md text-muted-foreground">
-          Tell it what happened this week. It interviews you, drafts a post in your voice, and
-          schedules it once you approve.
-        </p>
-      </div>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
-          Create an account
-        </Link>
-        <Link href="/sign-in" className={buttonVariants({ size: "lg", variant: "outline" })}>
-          Sign in
-        </Link>
-      </div>
-    </main>
+    <div className="overflow-hidden bg-white text-ink">
+      <SiteHeader />
+      <main id="top">
+        <Hero />
+        <HowItWorks />
+        <ThreadSection />
+        <NotesSection />
+        <ContentSection />
+        <Divider />
+        <GrowthSection />
+        <Divider />
+        <Faq />
+        <ClosingCta />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
