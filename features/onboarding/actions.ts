@@ -75,13 +75,18 @@ export async function savePosts(_previous: StepFormState, formData: FormData): P
     network: parsed.data.network,
     content,
   }));
-  const inserted = await supabase.from("source_posts").insert(rows);
+  const inserted = await supabase.from("source_posts").insert(rows).select("id");
   if (inserted.error) return { error: SAVE_FAILED };
 
   const oldIds = existing.data.map((row) => row.id);
   if (oldIds.length > 0) {
     const removed = await supabase.from("source_posts").delete().eq("user_id", user.id).in("id", oldIds);
-    if (removed.error) return { error: SAVE_FAILED };
+    if (removed.error) {
+      // Take the new copies back out, so a retry doesn't leave the user with two sets.
+      const newIds = inserted.data.map((row) => row.id);
+      await supabase.from("source_posts").delete().eq("user_id", user.id).in("id", newIds);
+      return { error: SAVE_FAILED };
+    }
   }
 
   await markStarted(supabase, user.id);

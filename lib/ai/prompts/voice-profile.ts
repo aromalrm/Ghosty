@@ -23,9 +23,13 @@ export type VoiceProfileInput = {
   posts: string[];
 };
 
-// Wrap user text in a tag, and stop it from closing that tag early.
+// The tags this prompt uses. User text can't open or close any of them, in any letter case.
+const PROMPT_TAGS = /<(\/?)\s*(role|audience|goals|off_limits_topics|post)\b/gi;
+
+// Wrap user text in a tag. Any of our tags inside the text are escaped, so a pasted post
+// can't end its own block early or pretend to start a new one.
 function tagged(tag: string, text: string, attributes = "") {
-  const safe = text.replaceAll(`</${tag}`, `<\\/${tag}`);
+  const safe = text.replace(PROMPT_TAGS, "&lt;$1$2");
   return `<${tag}${attributes}>\n${safe}\n</${tag}>`;
 }
 

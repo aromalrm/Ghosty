@@ -20,7 +20,8 @@ type VoiceFields = {
 };
 
 // Save a new version: the first save is version 1, and every save after that adds one.
-async function saveVersion(supabase: SupabaseClient, userId: string, fields: VoiceFields) {
+// If two requests both try to create the first version, the loser saves as an update instead.
+async function saveVersion(supabase: SupabaseClient, userId: string, fields: VoiceFields, retry = true): Promise<boolean> {
   const existing = await supabase.from("voice_profiles").select("version, prompt_version").eq("user_id", userId).maybeSingle();
   if (existing.error) return false;
 
@@ -35,6 +36,7 @@ async function saveVersion(supabase: SupabaseClient, userId: string, fields: Voi
   const { error } = await supabase
     .from("voice_profiles")
     .insert({ ...fields, user_id: userId, prompt_version: fields.prompt_version });
+  if (error?.code === "23505" && retry) return saveVersion(supabase, userId, fields, false);
   return !error;
 }
 
@@ -69,6 +71,18 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
     posts: posts.data.map((post) => post.content),
   });
 
+  // Save the profile before logging usage, so a failed log line never loses a finished profile.
+  const saved =
+    result.status === "ok"
+      ? await saveVersion(supabase, user.id, {
+          summary: result.profile.summary,
+          rules: result.profile.rules,
+          do_examples: result.profile.doExamples,
+          dont_examples: result.profile.dontExamples,
+          prompt_version: result.profile.promptVersion,
+        })
+      : false;
+
   for (const usage of result.usage) {
     await recordUsage(supabase, user.id, { kind: "voice_profile", model: MODELS.voice, ...usage });
   }
@@ -82,13 +96,6 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
     };
   }
 
-  const saved = await saveVersion(supabase, user.id, {
-    summary: result.profile.summary,
-    rules: result.profile.rules,
-    do_examples: result.profile.doExamples,
-    dont_examples: result.profile.dontExamples,
-    prompt_version: result.profile.promptVersion,
-  });
   if (!saved) return { error: "We couldn't save your voice profile. Try again in a minute." };
 
   redirect("/onboarding/voice");

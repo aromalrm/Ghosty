@@ -104,7 +104,7 @@ async function VoiceStep() {
       <div className="flex flex-col gap-3 border-t border-app-line pt-6">
         <p className="text-[15px] font-semibold">Your answers</p>
         {answers}
-        {ready ? <WriteVoiceButton action={writeMyVoiceProfile} label="Write it again from my posts" variant="quiet" /> : null}
+        {ready ? <WriteVoiceButton action={writeMyVoiceProfile} label="Write it again from my posts" variant="quiet" confirmText="This replaces your profile, including any changes you made by hand." /> : null}
       </div>
     </>
   );

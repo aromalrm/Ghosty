@@ -36,7 +36,9 @@ export async function recordUsage(
     output_tokens: event.outputTokens,
     cost_usd: costUsd(event.model, event),
   });
-  if (error) throw new Error("Couldn't record AI usage.");
+  // Never throw here: the call has already run, and its result matters more than the log line.
+  if (error) console.error("recordUsage failed", error.code);
+  return !error;
 }
 
 // True when the user still has calls of this kind left today.
