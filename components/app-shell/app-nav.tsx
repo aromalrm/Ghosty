@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { BarChart3, Brain, CalendarDays, FileText, MessageSquare, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,8 +23,21 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 // A client component only so it can read the current path and mark the active item.
+// The current path is request data, so with Cache Components it must be read inside
+// <Suspense>. The nav renders at once without a highlight, then marks the active item.
 export function AppNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavList pathname={null} />}>
+      <ActiveNav />
+    </Suspense>
+  );
+}
+
+function ActiveNav() {
+  return <NavList pathname={usePathname()} />;
+}
+
+function NavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-col">
       {NAV_ITEMS.map((item) => {
@@ -49,7 +63,7 @@ export function AppNav() {
           );
         }
 
-        const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const isActive = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.label}
