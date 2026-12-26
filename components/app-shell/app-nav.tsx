@@ -18,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Drafts", icon: FileText, href: "/drafts" },
   { label: "Calendar", icon: CalendarDays, href: "/calendar" },
   { label: "Brain", icon: Brain, href: "/brain" },
-  { label: "Results", icon: BarChart3, milestone: "M4" },
+  { label: "Results", icon: BarChart3, href: "/results" },
 ];
 
 // A client component only so it can read the current path and mark the active item.

@@ -38,6 +38,7 @@ function fakeDeps(saved: string[]): ChatToolDeps {
       };
     },
     ownsDraft: async () => true,
+    getResults: async () => [],
   };
 }
 

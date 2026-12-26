@@ -5,6 +5,11 @@
       "schedule": "*/15 * * * *",
       "path": "/api/jobs/publish",
       "requestMethod": "GET"
+    },
+    "sync-x-metrics": {
+      "schedule": "23 2 * * *",
+      "path": "/api/jobs/metrics",
+      "requestMethod": "GET"
     }
   }
 }

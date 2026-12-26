@@ -21,7 +21,21 @@ export type ChatToolDeps = {
   }) => Promise<DraftWriteResult>;
   // True when the draft exists and belongs to the user.
   ownsDraft: (draftId: string) => Promise<boolean>;
+  // Published posts from the last `days` days with their latest numbers, newest first.
+  getResults: (days: number) => Promise<ResultSummary[]>;
 };
+
+export type ResultSummary = {
+  title: string;
+  network: Network;
+  publishedAt: string;
+  impressions: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+};
+
+const MAX_RESULTS = 20;
 
 // Results stay small: the model only needs enough to carry on.
 const POST_PREVIEW_LENGTH = 600;
@@ -91,6 +105,19 @@ export function createChatTools(deps: ChatToolDeps) {
       },
     }),
 
+    getResults: tool({
+      description:
+        "See how the user's published posts did: impressions, likes, comments and reposts, newest first. A null number means it isn't known yet.",
+      inputSchema: z.object({ days: z.number().int().min(1).max(90).default(30).describe("How many days back to look") }),
+      execute: async ({ days }) => {
+        const posts = (await deps.getResults(days)).slice(0, MAX_RESULTS);
+        return {
+          posts: posts.map((post) => ({ ...post, title: post.title.slice(0, 120) })),
+          note: posts.length === 0 ? "No posts have been published in that time." : undefined,
+        };
+      },
+    }),
+
     proposeSchedule: tool({
       description:
         "Suggest when to post a saved draft. This does not schedule or publish anything: the user approves and schedules it from the draft.",
@@ -127,4 +154,5 @@ export const CHAT_TOOL_SCHEMAS = createChatTools({
   searchPosts: unused,
   saveDraft: unused,
   ownsDraft: unused,
+  getResults: unused,
 });

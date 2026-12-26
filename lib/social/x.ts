@@ -102,3 +102,46 @@ export const xPublisher: SocialPublisher = {
     return { kind: "published", externalId: created.data.data.id, url: `https://x.com/i/status/${created.data.data.id}` };
   },
 };
+
+// Public metrics for up to 100 of the user's posts. A read of your own posts is billed at
+// X's owned-data rate (PROJECT.md section 3).
+const metricsSchema = z.object({
+  data: z
+    .array(
+      z.object({
+        id: z.string(),
+        public_metrics: z.object({
+          impression_count: z.number().int().nonnegative(),
+          like_count: z.number().int().nonnegative(),
+          reply_count: z.number().int().nonnegative(),
+          retweet_count: z.number().int().nonnegative(),
+          quote_count: z.number().int().nonnegative().optional(),
+        }),
+      }),
+    )
+    .optional(),
+});
+
+export type PostNumbers = { impressions: number; likes: number; comments: number; shares: number };
+
+export async function fetchXMetrics(accessToken: string, ids: string[]): Promise<Map<string, PostNumbers>> {
+  const result = new Map<string, PostNumbers>();
+  if (ids.length === 0) return result;
+  const url = `${POSTS_URL}?${new URLSearchParams({ ids: ids.slice(0, 100).join(","), "tweet.fields": "public_metrics" })}`;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`X metrics failed (${response.status}).`);
+  const parsed = metricsSchema.parse(await response.json());
+  for (const post of parsed.data ?? []) {
+    const m = post.public_metrics;
+    result.set(post.id, {
+      impressions: m.impression_count,
+      likes: m.like_count,
+      comments: m.reply_count,
+      shares: m.retweet_count + (m.quote_count ?? 0),
+    });
+  }
+  return result;
+}

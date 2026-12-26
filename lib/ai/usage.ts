@@ -5,13 +5,14 @@ import { PRICES_PER_MILLION_TOKENS, type ModelId } from "./models";
 // Every AI call is recorded in usage_events (AGENTS.md), and per-user limits are counted
 // from those rows. These helpers take the caller's user-scoped client, so RLS applies.
 
-export type UsageKind = "voice_profile" | "chat";
+export type UsageKind = "voice_profile" | "chat" | "weekly_review";
 
 // How many calls of each kind one user may make in 24 hours.
 export const DAILY_LIMITS: Record<UsageKind, number> = {
   voice_profile: 10,
   // One per chat reply, however many tool steps it takes.
   chat: 200,
+  weekly_review: 10,
 };
 
 export type TokenUsage = { inputTokens: number; outputTokens: number };

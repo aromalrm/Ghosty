@@ -1,6 +1,7 @@
 import type { Network } from "@/features/drafts/rules";
 import { containsUrl } from "@/features/drafts/rules";
-import type { PublishResult, SocialPublisher, TokenSet } from "@/lib/social/types";
+import type { PublishResult, SocialPublisher } from "@/lib/social/types";
+import { freshCredentials, type AccountCredentials, type TokenDeps } from "./tokens";
 
 // The publish job, written against small dependencies so it can be tested without a
 // database or a network. lib/jobs/publish-deps.ts wires in Supabase and the real publishers.
@@ -21,13 +22,7 @@ export type ClaimedPost = {
   idempotencyKey: string;
 };
 
-export type AccountCredentials = {
-  accountId: string;
-  externalId: string;
-  accessToken: string;
-  refreshToken: string | null;
-  expiresAt: Date | null;
-};
+export type { AccountCredentials } from "./tokens";
 
 export type PostUpdate =
   | { status: "published"; externalPostId: string; externalUrl: string | null }
@@ -35,15 +30,10 @@ export type PostUpdate =
   | { status: "failed"; error: string }
   | { status: "needs_check"; error: string };
 
-export type PublishJobDeps = {
-  now(): Date;
+export type PublishJobDeps = TokenDeps & {
   liveMode: boolean;
   claim(limit: number): Promise<ClaimedPost[]>;
   loadContent(post: ClaimedPost): Promise<string | null>;
-  loadCredentials(post: ClaimedPost): Promise<AccountCredentials | null>;
-  refreshTokens(network: Network, refreshToken: string): Promise<TokenSet>;
-  saveTokens(post: ClaimedPost, credentials: AccountCredentials, tokens: TokenSet): Promise<void>;
-  markAccountExpired(post: ClaimedPost): Promise<void>;
   publisher(network: Network): SocialPublisher;
   finish(post: ClaimedPost, update: PostUpdate): Promise<void>;
   recordPostCost(post: ClaimedPost, costUsd: number): Promise<void>;
@@ -51,8 +41,6 @@ export type PublishJobDeps = {
 
 // Approved posts that sat paused for longer than this are not sent late.
 const MAX_LATENESS_MS = 24 * 60 * 60 * 1000;
-// Refresh a token this long before it expires.
-const REFRESH_MARGIN_MS = 5 * 60 * 1000;
 // Retries (rate limits) stop after this many attempts.
 const MAX_ATTEMPTS = 5;
 // X's pay-per-use prices (PROJECT.md section 3).
@@ -98,7 +86,7 @@ async function publishOne(deps: PublishJobDeps, post: ClaimedPost): Promise<Post
   if (deps.liveMode) {
     const loaded = await deps.loadCredentials(post);
     if (!loaded) return { status: "failed", error: `Connect your ${post.network === "x" ? "X" : "LinkedIn"} account, then approve again.` };
-    const ready = await ensureFreshToken(deps, post, loaded);
+    const ready = await freshCredentials(deps, post, loaded);
     if (!ready) {
       return { status: "scheduled", error: "Reconnect this account. The post will go out once you do." };
     }
@@ -118,35 +106,6 @@ async function publishOne(deps: PublishJobDeps, post: ClaimedPost): Promise<Post
     await deps.recordPostCost(post, containsUrl(content) ? X_POST_WITH_URL_COST : X_POST_COST);
   }
   return updateFor(deps, post, result, now);
-}
-
-// Returns usable credentials, or null when the account has to be reconnected (its queue
-// is then paused, and the post waits). Any refresh failure counts: X refresh tokens are
-// single use, so after a failed or timed-out refresh the old one may already be spent.
-// No publish call was made, so nothing can have gone out.
-async function ensureFreshToken(deps: PublishJobDeps, post: ClaimedPost, credentials: AccountCredentials) {
-  const expiresSoon = credentials.expiresAt !== null && credentials.expiresAt.getTime() - deps.now().getTime() < REFRESH_MARGIN_MS;
-  if (!expiresSoon) return credentials;
-  if (!credentials.refreshToken) {
-    await deps.markAccountExpired(post);
-    return null;
-  }
-  try {
-    const tokens = await deps.refreshTokens(post.network, credentials.refreshToken);
-    await deps.saveTokens(post, credentials, tokens);
-    return { ...credentials, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? credentials.refreshToken, expiresAt: tokens.expiresAt };
-  } catch {
-    // Another run may have refreshed the same account a moment ago, spending the refresh
-    // token we used. If a newer token is stored now, use it instead of pausing the account.
-    const latest = await deps.loadCredentials(post).catch(() => null);
-    const fresh =
-      latest &&
-      latest.refreshToken !== credentials.refreshToken &&
-      (latest.expiresAt === null || latest.expiresAt.getTime() - deps.now().getTime() >= REFRESH_MARGIN_MS);
-    if (latest && fresh) return latest;
-    await deps.markAccountExpired(post);
-    return null;
-  }
 }
 
 async function updateFor(deps: PublishJobDeps, post: ClaimedPost, result: PublishResult, now: Date): Promise<PostUpdate> {

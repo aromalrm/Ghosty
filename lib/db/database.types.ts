@@ -215,6 +215,57 @@ export type Database = {
           },
         ]
       }
+      post_metrics: {
+        Row: {
+          captured_at: string
+          comments: number | null
+          created_at: string
+          id: string
+          impressions: number | null
+          likes: number | null
+          scheduled_post_id: string
+          shares: number | null
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          comments?: number | null
+          created_at?: string
+          id?: string
+          impressions?: number | null
+          likes?: number | null
+          scheduled_post_id: string
+          shares?: number | null
+          source: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          captured_at?: string
+          comments?: number | null
+          created_at?: string
+          id?: string
+          impressions?: number | null
+          likes?: number | null
+          scheduled_post_id?: string
+          shares?: number | null
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_metrics_scheduled_post_id_fkey"
+            columns: ["scheduled_post_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           audience: string | null
@@ -488,6 +539,43 @@ export type Database = {
           output_tokens?: number
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      weekly_reviews: {
+        Row: {
+          content: NonNullable<Json>
+          created_at: string
+          facts: NonNullable<Json>
+          id: string
+          model: string
+          prompt_version: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          created_at?: string
+          facts: NonNullable<Json>
+          id?: string
+          model: string
+          prompt_version: string
+          updated_at?: string
+          user_id?: string
+          week_start: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          created_at?: string
+          facts?: NonNullable<Json>
+          id?: string
+          model?: string
+          prompt_version?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
         }
         Relationships: []
       }

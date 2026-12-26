@@ -21,6 +21,9 @@ function fakeDeps(overrides: Partial<ChatToolDeps> = {}) {
       return { ok: true, draft: { draftId: DRAFT_ID, versionId: "v1", version: 1, network: input.network, title: "A title" } };
     },
     ownsDraft: async (id) => id === DRAFT_ID,
+    getResults: async () => [
+      { title: "Invoices", network: "x", publishedAt: "2026-12-20T09:00:00Z", impressions: 1240, likes: 31, comments: 4, shares: null },
+    ],
     ...overrides,
   };
   return { deps, saved };
@@ -65,7 +68,7 @@ describe("chat tools", () => {
 
   it("has no tool that publishes or schedules", () => {
     const { deps } = fakeDeps();
-    expect(Object.keys(createChatTools(deps)).sort()).toEqual(["getBrain", "proposeSchedule", "saveDraft", "searchPosts"]);
+    expect(Object.keys(createChatTools(deps)).sort()).toEqual(["getBrain", "getResults", "proposeSchedule", "saveDraft", "searchPosts"]);
   });
 });
 

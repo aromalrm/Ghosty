@@ -105,7 +105,8 @@ Every table has `id`, `user_id`, `created_at`, `updated_at` and RLS.
 | `draft_versions` | draft_id, version, content, author (`user` or `agent`), prompt_version (append-only) |
 | `social_accounts` | network, external_id, display_name, expires_at, status; tokens in `social_account_tokens` (AES-256-GCM, no user access) |
 | `scheduled_posts` | draft_version_id, run_at (UTC), status, approved_at, idempotency_key, attempts, external_post_id, external_url, error |
-| `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source |
+| `post_metrics` | scheduled_post_id, captured_at, impressions, likes, comments, shares, source (x_api, manual, csv) |
+| `weekly_reviews` | week_start, content (jsonb), facts (jsonb), prompt_version, model |
 | `usage_events` | kind, model, input_tokens, output_tokens, cost_usd |
 
 Status flow: `draft -> approved -> scheduled -> publishing -> published`, or `failed` / `cancelled`.
@@ -193,4 +194,6 @@ Do one milestone at a time. Each ends deployed and demoable.
 - Publishing results: published, retry (rate limit only), failed, or needs_check (timeout or server error; never retried, the user confirms what happened). Posts more than a day late are not sent
 - LinkedIn self-serve apps get no refresh token: when the ~60-day token expires the account shows "Reconnect" and its queue pauses. X tokens are refreshed before each post and the rotated refresh token saved
 - In test mode (`PUBLISH_MODE` not `live`) posts can be approved without a connected account and are "posted" by the mock publisher
+- Results: X numbers come from a daily Vercel Schedule (`/api/jobs/metrics`, live mode only, $0.001 per post read, posts followed for 30 days). LinkedIn numbers are typed in or imported from a CSV with a post link column. Test mode syncs nothing, because Ghosty never makes numbers up
+- Weekly review (MODELS.strategist): the numbers are worked out in code and saved with the review; the model refers to posts as P1, P2… and the page shows each post's real figures. Any number in the review that isn't in those facts makes the review rewrite once, then fail. Reviews are saved per week so they aren't paid for twice
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan

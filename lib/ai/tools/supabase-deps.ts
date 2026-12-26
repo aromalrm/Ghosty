@@ -4,6 +4,7 @@ import { CHAT_PROMPT_VERSION } from "@/lib/ai/prompts/chat";
 import type { Database } from "@/lib/db/database.types";
 import { loadBrain } from "@/features/brain/load-brain";
 import { addDraftVersion, createDraft } from "@/features/drafts/mutations";
+import { loadResults } from "@/features/results/data";
 import type { ChatToolDeps } from "./chat-tools";
 
 // Real tool dependencies for one signed-in user. `userId` comes from the session in the
@@ -38,6 +39,19 @@ export function supabaseToolDeps(
             promptVersion: CHAT_PROMPT_VERSION,
             conversationId,
           }),
+
+    getResults: async (days) => {
+      const rows = await loadResults(supabase, userId, { since: new Date(Date.now() - days * 24 * 60 * 60 * 1000), limit: 20 });
+      return rows.map((row) => ({
+        title: row.title,
+        network: row.network,
+        publishedAt: row.publishedAt,
+        impressions: row.impressions,
+        likes: row.likes,
+        comments: row.comments,
+        shares: row.shares,
+      }));
+    },
 
     ownsDraft: async (draftId) => {
       const { data, error } = await supabase
