@@ -19,8 +19,9 @@ when building from the others, leave out every Growth part: the Growth tab and c
 Today, Test on New, trend alerts on Rituals, the orange mascot, and on the website the
 Growth section, nav link and two-heads wording. The built landing page has new copy there.
 
-Images in the artboards point at `/_blob/...` uploads. The Content mascot is saved
-unchanged as `public/mascots/content.svg` (`/_blob/feed05b48e774f8e64dcd2dea47713a9`).
+Images in the artboards point at `/_blob/...` uploads. The Content mascot
+(`/_blob/feed05b48e774f8e64dcd2dea47713a9`, a blue chat bubble) has been replaced by a
+ghost in the logo's shape: see `components/brand/mascot.tsx`.
 The other upload, `/_blob/7f93b27355f02bf4f462d2e9717d08cf`, was the Growth mascot.
 
 The website artboard names the product "Ghostly"; the product name is Ghosty (see
