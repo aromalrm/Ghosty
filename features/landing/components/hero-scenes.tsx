@@ -1,18 +1,26 @@
 import { GHOST_PATH } from "@/components/brand/ghost-shape";
 
-// Hero illustrations from the design canvas (docs/design/canvas/Main.dc.html). The faces,
-// props, colours and places are the canvas's; the bodies are the logo's ghost shape. They
+// Hero illustrations from the design canvas (docs/design/canvas/Main.dc.html). The props,
+// colours and places are the canvas's; the bodies and eyes are the logo's ghost. They
 // are decorative, so they are hidden from screen readers. The "bob" and "bob2" classes
 // float the ghosts; see app/globals.css.
 
-// One ghost body in the canvas ghosts' 100-wide space: 80 wide (x 10 to 90), its head at
-// y=14 and its wavy hem at about y=118, with arms reaching just past each side.
-function GhostBody({ fill }: { fill: string }) {
+// One ghost in the canvas ghosts' 100-wide space: 80 wide (x 10 to 90), its head at
+// y=14 and its wavy hem at about y=118, with arms reaching just past each side. It has the
+// logo's tall oval eyes, turned a little toward the headline (`look`: -1 left, 1 right).
+function GhostBody({ fill, look }: { fill: string; look: -1 | 0 | 1 }) {
+  const shift = look * 3;
   return (
     <>
       <path d={GHOST_PATH} fill={fill} transform="translate(50 14) scale(0.1587) translate(-512 -190)" />
       {/* A soft shine on the head. */}
       <ellipse cx="36" cy="33" rx="20" ry="11" fill="#fff" opacity=".22" transform="rotate(-20 36 33)" />
+      {[38, 62].map((x) => (
+        <g key={x}>
+          <ellipse cx={x + shift} cy="58" rx="8" ry="13.5" fill="#111" />
+          <ellipse cx={x + shift + 2.4} cy="52.5" rx="2.4" ry="3.2" fill="#fff" />
+        </g>
+      ))}
     </>
   );
 }
@@ -34,13 +42,7 @@ export function HeroSceneLeft() {
       </g>
       <g transform="translate(68 172) rotate(-5) scale(2.1)">
         <g className="bob">
-          <GhostBody fill="#2F6BFF" />
-          <circle cx="36" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-          <circle cx="64" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-          <path d="M47 50 q3 -2.500 6 0" fill="none" stroke="#1B1B1B" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="38" cy="52" r="4.700" fill="#1B1B1B" />
-          <circle cx="66" cy="52" r="4.700" fill="#1B1B1B" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={1} fill="#2F6BFF" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <g transform="rotate(26 96 66)">
@@ -54,19 +56,14 @@ export function HeroSceneLeft() {
       </g>
       <g transform="translate(22 34) rotate(-14) scale(0.95)">
         <g className="bob2">
-          <path d="M84 14 h9 l-9 10 h9 M100 -2 h7 l-7 8 h7" fill="none" stroke="#1B1B1B" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-          <GhostBody fill="#FF8DB4" />
-          <path d="M31 51 q6 7 12 0 M57 51 q6 7 12 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="50" cy="65" r="3" fill="#1B1B1B" />
+          <GhostBody look={1} fill="#FF8DB4" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FFC0D5" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FFC0D5" />
         </g>
       </g>
       <g transform="translate(268 46) rotate(10) scale(0.98)">
         <g className="bob">
-          <GhostBody fill="#2CC295" />
-          <path d="M31 54 q6 -8 12 0 M57 54 q6 -8 12 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={1} fill="#2CC295" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
           <g transform="rotate(12 94 72)">
@@ -78,33 +75,21 @@ export function HeroSceneLeft() {
       </g>
       <g transform="translate(306 296) rotate(12) scale(0.86)">
         <g className="bob2">
-          <GhostBody fill="#FFCB52" />
-          <ellipse cx="38" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <ellipse cx="62" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <circle cx="39.500" cy="49" r="1.800" fill="#fff" />
-          <circle cx="63.500" cy="49" r="1.800" fill="#fff" />
-          <ellipse cx="50" cy="68" rx="5" ry="6.500" fill="#1B1B1B" />
+          <GhostBody look={1} fill="#FFCB52" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FFA64D" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FFA64D" />
         </g>
       </g>
       <g transform="translate(28 452) rotate(10) scale(0.82)">
         <g className="bob">
-          <GhostBody fill="#F1E4D2" />
-          <path d="M31 54 q6 -8 12 0 M57 54 q6 -8 12 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={1} fill="#F1E4D2" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#F5B9A4" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#F5B9A4" />
         </g>
       </g>
       <g transform="translate(232 462) rotate(-10) scale(0.62)">
         <g className="bob">
-          <GhostBody fill="#A9C3FF" />
-          <ellipse cx="38" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <ellipse cx="62" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <circle cx="39.500" cy="49" r="1.800" fill="#fff" />
-          <circle cx="63.500" cy="49" r="1.800" fill="#fff" />
-          <ellipse cx="50" cy="68" rx="5" ry="6.500" fill="#1B1B1B" />
+          <GhostBody look={1} fill="#A9C3FF" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
         </g>
@@ -135,24 +120,14 @@ export function HeroSceneRight() {
       </g>
       <g transform="translate(158 196) rotate(5) scale(2.0)">
         <g className="bob2">
-          <GhostBody fill="#2CC295" />
-          <circle cx="37" cy="50" r="10" fill="#fff" />
-          <circle cx="63" cy="50" r="10" fill="#fff" />
-          <circle cx="40" cy="46.500" r="5.200" fill="#1B1B1B" />
-          <circle cx="66" cy="46.500" r="5.200" fill="#1B1B1B" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={-1} fill="#2CC295" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
         </g>
       </g>
       <g transform="translate(56 44) rotate(-10) scale(0.98)">
         <g className="bob">
-          <GhostBody fill="#2F6BFF" />
-          <ellipse cx="38" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <ellipse cx="62" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <circle cx="39.500" cy="49" r="1.800" fill="#fff" />
-          <circle cx="63.500" cy="49" r="1.800" fill="#fff" />
-          <ellipse cx="50" cy="68" rx="5" ry="6.500" fill="#1B1B1B" />
+          <GhostBody look={-1} fill="#2F6BFF" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <circle cx="98" cy="62" r="13" fill="#fff" stroke="#1B1B1B" strokeWidth="5" />
@@ -161,9 +136,7 @@ export function HeroSceneRight() {
       </g>
       <g transform="translate(300 26) rotate(12) scale(0.86)">
         <g className="bob2">
-          <GhostBody fill="#F1E4D2" />
-          <path d="M31 54 q6 -8 12 0 M57 54 q6 -8 12 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={-1} fill="#F1E4D2" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#F5B9A4" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#F5B9A4" />
           <g transform="rotate(-10 6 78)">
@@ -174,33 +147,21 @@ export function HeroSceneRight() {
       </g>
       <g transform="translate(44 290) rotate(-10) scale(0.88)">
         <g className="bob">
-          <GhostBody fill="#2CC295" />
-          <path d="M31 54 q6 -8 12 0 M57 54 q6 -8 12 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={-1} fill="#2CC295" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#8BE3C8" />
         </g>
       </g>
       <g transform="translate(150 458) rotate(8) scale(0.72)">
         <g className="bob2">
-          <GhostBody fill="#FF8DB4" />
-          <ellipse cx="38" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <ellipse cx="62" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <circle cx="39.500" cy="49" r="1.800" fill="#fff" />
-          <circle cx="63.500" cy="49" r="1.800" fill="#fff" />
-          <ellipse cx="50" cy="68" rx="5" ry="6.500" fill="#1B1B1B" />
+          <GhostBody look={-1} fill="#FF8DB4" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FFC0D5" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FFC0D5" />
         </g>
       </g>
       <g transform="translate(276 446) rotate(-8) scale(0.92)">
         <g className="bob">
-          <GhostBody fill="#FFCB52" />
-          <ellipse cx="38" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <ellipse cx="62" cy="52" rx="5" ry="7.500" fill="#1B1B1B" />
-          <circle cx="39.500" cy="49" r="1.800" fill="#fff" />
-          <circle cx="63.500" cy="49" r="1.800" fill="#fff" />
-          <ellipse cx="50" cy="68" rx="5" ry="6.500" fill="#1B1B1B" />
+          <GhostBody look={-1} fill="#FFCB52" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#FFA64D" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#FFA64D" />
           <path d="M86 76 L112 60 V96 L86 84Z" fill="#1B1B1B" stroke="#1B1B1B" strokeWidth="4" strokeLinejoin="round" />
@@ -221,13 +182,7 @@ export function HeroMascot() {
     <svg width="130" height="150" viewBox="-12 -30 130 150" aria-hidden>
       <g transform="translate(0 0) rotate(0) scale(1)">
         <g>
-          <GhostBody fill="#2F6BFF" />
-          <circle cx="36" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-          <circle cx="64" cy="51" r="11" fill="#fff" stroke="#1B1B1B" strokeWidth="3.500" />
-          <path d="M47 50 q3 -2.500 6 0" fill="none" stroke="#1B1B1B" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="38" cy="52" r="4.700" fill="#1B1B1B" />
-          <circle cx="66" cy="52" r="4.700" fill="#1B1B1B" />
-          <path d="M43 67 q7 7 14 0" fill="none" stroke="#1B1B1B" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          <GhostBody look={0} fill="#2F6BFF" />
           <ellipse cx="23" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <ellipse cx="77" cy="65" rx="5" ry="3.500" fill="#7FA4FF" />
           <g transform="rotate(26 96 66)">
