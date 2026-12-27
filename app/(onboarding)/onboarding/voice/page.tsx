@@ -68,6 +68,30 @@ async function VoiceStep() {
     </div>
   );
 
+  // Until the AI key is set, the voice can't be learned from posts, so the user writes a
+  // short profile by hand and can still finish onboarding.
+  if (!voice && ready && !process.env.ANTHROPIC_API_KEY) {
+    return (
+      <>
+        <StepHeader step="/onboarding/voice" backHref="/onboarding/posts" title="Describe how you write.">
+          Learning your voice from your posts isn&apos;t switched on yet. Write a few lines yourself; you can have me rewrite them
+          from your posts later, on the Brain page.
+        </StepHeader>
+        <VoiceReviewForm
+          action={saveMyVoiceProfile}
+          summary=""
+          rules={[{ text: "", evidence: null }]}
+          doExamples={[]}
+          dontExamples={[]}
+        />
+        <div className="flex flex-col gap-3 border-t border-app-line pt-6">
+          <p className="text-[15px] font-semibold">Your answers</p>
+          {answers}
+        </div>
+      </>
+    );
+  }
+
   if (!voice) {
     return (
       <>
