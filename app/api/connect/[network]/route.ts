@@ -4,6 +4,7 @@ import { cookieName, networkSchema, newPending, redirectUri } from "@/lib/social
 import { LINKEDIN_AUTHORIZE_URL, LINKEDIN_SCOPES } from "@/lib/social/linkedin";
 import { oauthClient } from "@/lib/social/oauth-config";
 import { X_AUTHORIZE_URL, X_SCOPES } from "@/lib/social/x";
+import { isUiPreview } from "@/lib/preview/mode";
 
 // Starts connecting a LinkedIn or X account through the network's own OAuth page.
 export async function GET(request: Request, context: { params: Promise<{ network: string }> }) {
@@ -13,6 +14,8 @@ export async function GET(request: Request, context: { params: Promise<{ network
   const parsed = networkSchema.safeParse((await context.params).network);
   if (!parsed.success) return back("connect_error=unknown");
   const network = parsed.data;
+  // The design preview never talks to LinkedIn or X.
+  if (isUiPreview()) return back(`connect_error=preview&network=${network}`);
 
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();

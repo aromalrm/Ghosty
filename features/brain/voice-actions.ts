@@ -12,6 +12,9 @@ import { voiceEditSchema, type VoiceFormState } from "./voice-schemas";
 
 type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
+// Saved as the prompt version of a profile the user wrote by hand, with no model involved.
+const HAND_WRITTEN = "hand-written";
+
 type VoiceFields = {
   summary: string;
   rules: { text: string; evidence: string | null }[];
@@ -33,10 +36,9 @@ async function saveVersion(supabase: SupabaseClient, userId: string, fields: Voi
       .eq("user_id", userId);
     return !error;
   }
-  if (!fields.prompt_version) return false;
   const { error } = await supabase
     .from("voice_profiles")
-    .insert({ ...fields, user_id: userId, prompt_version: fields.prompt_version });
+    .insert({ ...fields, user_id: userId, prompt_version: fields.prompt_version ?? HAND_WRITTEN });
   if (error?.code === "23505" && retry) return saveVersion(supabase, userId, fields, false);
   return !error;
 }

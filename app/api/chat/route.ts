@@ -9,6 +9,8 @@ import { loadBrain } from "@/features/brain/load-brain";
 import { loadMessages } from "@/features/chat/queries";
 import { MAX_MESSAGE_LENGTH, type ChatUIMessage } from "@/features/chat/types";
 import { parseChatMessages } from "@/features/chat/validate";
+import { previewChatModel } from "@/lib/preview/chat-model";
+import { isUiPreview, PREVIEW_USER } from "@/lib/preview/mode";
 
 // Streams one reply from the head of content. The browser sends only its newest message;
 // the history comes from the database, so a client can't rewrite what was said before.
@@ -48,12 +50,12 @@ function finishedParts(message: ChatUIMessage) {
 
 export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const signedInId = auth?.claims.sub;
+  const preview = isUiPreview();
+  const signedInId = preview ? PREVIEW_USER.id : (await supabase.auth.getClaims()).data?.claims.sub;
   if (!signedInId) return jsonError(401, "Sign in to chat.");
   const userId: string = signedInId;
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!preview && !process.env.ANTHROPIC_API_KEY) {
     return jsonError(503, "Chat isn't switched on here yet. Your messages are saved.");
   }
 
@@ -71,7 +73,9 @@ export async function POST(request: Request) {
     .eq("user_id", userId)
     .maybeSingle();
   if (conversation.error) return jsonError(500, "We couldn't load this chat.");
-  if (!conversation.data) return jsonError(404, "That chat doesn't exist.");
+  // In the design preview a chat can be missing from this server's copy of the sample data;
+  // reply anyway rather than show an error.
+  if (!conversation.data && !preview) return jsonError(404, "That chat doesn't exist.");
 
   if (!(await hasUsageLeft(supabase, userId, "chat"))) {
     return jsonError(429, "You've reached today's chat limit. It resets within 24 hours.");
@@ -101,7 +105,11 @@ export async function POST(request: Request) {
   if (saved.error) return jsonError(500, "We couldn't save your message.");
 
   const brain = await loadBrain(supabase, userId);
-  const settings = chatAgentSettings({ brain, deps: supabaseToolDeps(supabase, userId, conversationId) });
+  const settings = chatAgentSettings({
+    brain,
+    deps: supabaseToolDeps(supabase, userId, conversationId),
+    ...(preview ? { model: previewChatModel() } : {}),
+  });
 
   // Every reply counts toward the daily limit and is costed, including ones that were
   // stopped or failed part way: the tokens used so far are still billed.

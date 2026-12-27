@@ -3,10 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/db/database.types";
 import { getPublicEnv } from "@/lib/env";
 import { isAppRoute, isAuthRoute } from "@/lib/routes";
+import { isUiPreview } from "@/lib/preview/mode";
 
 // Runs on every request (see proxy.ts). It refreshes the Supabase session cookie and
 // does a fast, optimistic redirect. Real access checks happen on the server (getCurrentUser + RLS).
 export async function updateSession(request: NextRequest) {
+  // The design preview has no sessions: everyone is the sample user, and the sign-in
+  // pages stay open so their design can be checked too.
+  if (isUiPreview()) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
   const env = getPublicEnv();
 

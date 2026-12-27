@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import { GUEST_SIGN_IN_ENABLED } from "@/lib/constants";
+import { isUiPreview } from "@/lib/preview/mode";
+import { resetPreviewStore } from "@/lib/preview/store";
 import { signInSchema, signUpSchema, type AuthFormState } from "./schemas";
 
 // Server Actions: these run on the server when a form is submitted, so passwords never
@@ -17,6 +19,9 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check the form and try again." };
   }
+
+  // Design preview: any valid-looking email and password goes straight in.
+  if (isUiPreview()) redirect("/chat");
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -35,6 +40,12 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+  }
+
+  // Design preview: a new account starts at onboarding.
+  if (isUiPreview()) {
+    resetPreviewStore();
+    redirect("/onboarding");
   }
 
   const origin = (await headers()).get("origin");
@@ -59,6 +70,10 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
 // id, so RLS and usage limits work as for anyone else; signing out loses the account.
 export async function signInAsGuest(): Promise<AuthFormState> {
   if (!GUEST_SIGN_IN_ENABLED) return { error: "Guest sign-in is switched off." };
+  if (isUiPreview()) {
+    resetPreviewStore();
+    redirect("/onboarding");
+  }
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInAnonymously();
   if (error) {
@@ -70,6 +85,11 @@ export async function signInAsGuest(): Promise<AuthFormState> {
 }
 
 export async function signOut() {
+  // Design preview: signing out puts the sample data back, so onboarding can be tried again.
+  if (isUiPreview()) {
+    resetPreviewStore();
+    redirect("/sign-in");
+  }
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   redirect("/sign-in");

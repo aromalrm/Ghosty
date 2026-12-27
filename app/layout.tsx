@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Onest } from "next/font/google";
+import { PreviewBanner } from "@/components/preview-banner";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import "./globals.css";
 
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${onest.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <PreviewBanner />
+        {children}
+      </body>
     </html>
   );
 }

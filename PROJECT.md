@@ -201,6 +201,7 @@ Do one milestone at a time. Each ends deployed and demoable.
 - LinkedIn CSV: rows match by link, or by date when exactly one Ghosty post and one row fall on that day, because LinkedIn's export links use activity ids
 - Publish job: stops starting posts after 180 seconds and puts the rest back in the queue
 - Guest sign-in (testing only): a "Try Ghosty as a guest" button signs in as a Supabase anonymous user. Turn off `GUEST_SIGN_IN_ENABLED` and Supabase's anonymous sign-ins before launch
+- Design preview (testing only): `UI_PREVIEW=1` skips sign-in and answers every database query from in-memory sample data (`lib/preview/`), so the screens can be checked without Supabase. Nothing is saved for long, nothing is posted, and chat gives a fixed reply. Remove `UI_PREVIEW` from Vercel before real testing or launch
 - Legal: `/privacy` and `/terms` describe what the app actually stores and sends; have them reviewed before a public launch. `CONTACT_EMAIL` in `lib/constants.ts` is unset until there is a support address. Account deletion is by request for now (deleting data needs a decision first)
 - Limits: daily limits per AI call type are shown on the Brain page and enforced on the server
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan

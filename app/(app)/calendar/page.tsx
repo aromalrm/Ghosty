@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Calendar" };
 
 const CONNECT_ERRORS: Record<string, string> = {
   not_configured: "Connecting this network isn't switched on yet.",
+  preview: "This is the design preview, so accounts can't be connected.",
   denied: "You didn't allow access, so nothing was connected.",
   expired: "That sign-in took too long or came from another browser. Try again.",
   failed: "We couldn't connect the account. Try again in a minute.",
