@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GhostGroup } from "@/components/brand/ghost-group";
 import { Mascot } from "@/components/brand/mascot";
 import { APP_NAME } from "@/lib/constants";
 
@@ -160,9 +161,7 @@ export function ClosingCta() {
         >
           Say hello
         </Link>
-        <div aria-hidden className="mt-3 flex h-[170px]">
-          <Mascot size={220} />
-        </div>
+        <GhostGroup className="mt-3 block w-full max-w-[560px]" />
       </div>
     </section>
   );
