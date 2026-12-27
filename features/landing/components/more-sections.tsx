@@ -151,13 +151,13 @@ export function Faq() {
 export function ClosingCta() {
   return (
     <section className="mx-auto max-w-[1024px] px-6 pb-[88px]">
-      <div className="flex flex-col items-center gap-7 overflow-hidden rounded-[36px] bg-black px-8 pt-[72px] text-center text-white">
+      <div className="flex flex-col items-center gap-7 px-8 pt-[72px] text-center text-ink">
         <h2 className="font-display text-[clamp(38px,5vw,60px)] leading-[1.04] font-medium tracking-[-0.05em]">
           Your next post starts here.
         </h2>
         <Link
           href="/hello"
-          className="flex min-h-[50px] items-center rounded-full bg-white px-7 text-[17px] font-semibold text-ink"
+          className="flex min-h-[50px] items-center rounded-full bg-ink px-7 text-[17px] font-semibold text-white"
         >
           Say hello
         </Link>
