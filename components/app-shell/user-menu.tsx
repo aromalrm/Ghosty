@@ -9,8 +9,8 @@ export async function UserMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="min-w-0 flex-1 truncate px-1 text-[15px] text-app-muted" title={user.email}>
-        {user.email}
+      <span className="min-w-0 flex-1 truncate px-1 text-[15px] text-app-muted" title={user.email || "Guest"}>
+        {user.email || "Guest"}
       </span>
       <form action={signOut}>
         <Button type="submit" variant="ghost" size="icon" aria-label="Sign out">

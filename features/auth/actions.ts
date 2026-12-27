@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
+import { GUEST_SIGN_IN_ENABLED } from "@/lib/constants";
 import { signInSchema, signUpSchema, type AuthFormState } from "./schemas";
 
 // Server Actions: these run on the server when a form is submitted, so passwords never
@@ -52,6 +53,20 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
   }
 
   redirect("/chat");
+}
+
+// Signs in as a guest (a Supabase anonymous user) for testing. The guest gets a real user
+// id, so RLS and usage limits work as for anyone else; signing out loses the account.
+export async function signInAsGuest(): Promise<AuthFormState> {
+  if (!GUEST_SIGN_IN_ENABLED) return { error: "Guest sign-in is switched off." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signInAnonymously();
+  if (error) {
+    return {
+      error: "Guest sign-in isn't switched on yet. In Supabase, turn on Authentication → Sign In / Providers → Allow anonymous sign-ins.",
+    };
+  }
+  redirect("/onboarding");
 }
 
 export async function signOut() {

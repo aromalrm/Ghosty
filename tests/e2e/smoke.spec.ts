@@ -59,3 +59,10 @@ test("an unknown address shows the not-found page", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();
 });
+
+test("sign-in and sign-up offer a guest button while testing", async ({ page }) => {
+  for (const path of ["/sign-in", "/sign-up"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Try Ghosty as a guest" })).toBeVisible();
+  }
+});
