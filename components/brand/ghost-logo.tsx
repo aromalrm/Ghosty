@@ -1,16 +1,20 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-// The ghost mark from the site header. It takes the text colour, so it works on light
-// and dark backgrounds.
+// The Ghosty app icon (public/brand/ghost-icon.svg), shown next to the name in the
+// sidebar and the site header. The same file is the browser tab icon (app/icon.svg).
+// It's decorative here: the name beside it is the link text.
 export function GhostLogo({ className }: { className?: string }) {
   return (
-    <svg width="22" height="27" viewBox="8 12 84 108" aria-hidden className={cn("shrink-0", className)}>
-      <path
-        d="M10 54 A40 40 0 0 1 90 54 V108 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 a5 5 0 0 0 -10 0 a10 10 0 0 1 -20 0 Z"
-        fill="currentColor"
-      />
-      <ellipse cx="38" cy="54" rx="7" ry="10" className="fill-background" />
-      <ellipse cx="62" cy="54" rx="7" ry="10" className="fill-background" />
-    </svg>
+    <Image
+      src="/brand/ghost-icon.svg"
+      alt=""
+      width={28}
+      height={28}
+      // An SVG is already sharp at every size, so it skips image optimisation.
+      unoptimized
+      loading="eager"
+      className={cn("size-7 shrink-0", className)}
+    />
   );
 }
