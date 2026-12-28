@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { NetworkBadge } from "./network-badge";
 import { containsUrl, MAX_LENGTH, NETWORK_LABELS, postLength, type Network } from "../rules";
 
 // How the post will look, after the "4 Draft" artboard: a card with the author row and
@@ -9,17 +10,18 @@ export function PostPreview({ network, content, className }: { network: Network;
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      <article aria-label={`${NETWORK_LABELS[network]} preview`} className="rounded-3xl bg-app-card p-[18px]">
+      <article aria-label={`${NETWORK_LABELS[network]} preview`} className="rounded-3xl bg-app-card p-5 md:p-6">
         <header className="mb-3 flex items-center gap-3">
           <span aria-hidden className="grid size-10 place-items-center rounded-full bg-content text-[15px] font-semibold text-white">
             You
           </span>
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-1 flex-col">
             <strong className="text-[15px] font-semibold">Your name</strong>
             <span className="text-sm text-app-muted">Draft for {NETWORK_LABELS[network]}</span>
           </span>
+          <NetworkBadge network={network} />
         </header>
-        <p className={cn("text-base leading-[1.45] break-words whitespace-pre-wrap", !content && "text-app-muted")}>
+        <p className={cn("text-[17px] leading-[1.5] break-words whitespace-pre-wrap", !content && "text-app-muted")}>
           {content || "Nothing written yet."}
         </p>
       </article>

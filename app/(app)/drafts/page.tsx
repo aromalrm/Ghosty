@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
 import { PlusIcon } from "@/components/brand/icons";
 import { NetworkBadge } from "@/features/drafts/components/network-badge";
-import { STATUS_LABELS } from "@/features/drafts/components/status-label";
+import { StatusPill } from "@/features/drafts/components/status-label";
 import { listMyDrafts } from "@/features/drafts/queries";
 import { NETWORK_LABELS } from "@/features/drafts/rules";
 import { cn } from "@/lib/utils";
@@ -21,18 +21,6 @@ const FILTERS = [
 ] as const;
 
 type FilterId = (typeof FILTERS)[number]["id"];
-
-// The colour of each status pill: waiting, on its way, done or a problem.
-const STATUS_TONES: Record<string, string> = {
-  draft: "bg-app-raised text-white",
-  cancelled: "bg-app-raised text-app-muted",
-  approved: "bg-content/20 text-[#8FB0FF]",
-  scheduled: "bg-content/20 text-[#8FB0FF]",
-  publishing: "bg-content/20 text-[#8FB0FF]",
-  published: "bg-[#2CC295]/15 text-[#2CC295]",
-  failed: "bg-destructive/15 text-destructive",
-  needs_check: "bg-[#FFCB52]/15 text-[#FFCB52]",
-};
 
 function chosenFilter(value: string | string[] | undefined): FilterId {
   return FILTERS.find((filter) => filter.id === value)?.id ?? "all";
@@ -117,14 +105,7 @@ async function DraftList({ searchParams }: { searchParams: PageProps<"/drafts">[
                 <div className="flex items-center gap-2.5">
                   <NetworkBadge network={draft.network} />
                   <span className="text-[15px] text-app-muted">{NETWORK_LABELS[draft.network]}</span>
-                  <span
-                    className={cn(
-                      "ml-auto rounded-full px-2.5 py-1 text-[13px] font-semibold",
-                      STATUS_TONES[draft.status] ?? "bg-app-raised text-white",
-                    )}
-                  >
-                    {STATUS_LABELS[draft.status] ?? draft.status}
-                  </span>
+                  <StatusPill status={draft.status} className="ml-auto" />
                 </div>
                 <h2 className="line-clamp-2 text-[17px] leading-[1.3] font-semibold">{draft.title}</h2>
                 {draft.preview ? (

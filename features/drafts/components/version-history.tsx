@@ -16,13 +16,13 @@ export function VersionHistory({
   locked: boolean;
 }) {
   if (versions.length <= 1) {
-    return <p className="text-[15px] text-app-muted">Only one version so far. Each change adds a new one here.</p>;
+    return <p className="text-[15px] leading-[1.4] text-app-muted">Only one version so far. Each change adds a new one here.</p>;
   }
 
   return (
     <ol className="flex flex-col gap-3">
       {versions.map((version) => (
-        <li key={version.id} className="flex flex-col gap-2 rounded-3xl bg-app-card px-[18px] py-4">
+        <li key={version.id} className="flex flex-col gap-2 rounded-2xl bg-app-card px-4 py-3.5">
           <div className="flex items-center justify-between gap-3 text-sm text-app-muted">
             <span>
               Version {version.version} · {version.author === "agent" ? "written by Ghosty" : "your edit"}
@@ -32,7 +32,7 @@ export function VersionHistory({
               {new Date(version.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
             </time>
           </div>
-          <p className="line-clamp-3 text-[15px] leading-[1.4] whitespace-pre-wrap">{version.content}</p>
+          <p className="line-clamp-2 text-[15px] leading-[1.4] whitespace-pre-wrap">{version.content}</p>
           {version.id !== currentId && !locked ? (
             <form action={restoreDraftVersion}>
               <input type="hidden" name="draftId" value={draftId} />
