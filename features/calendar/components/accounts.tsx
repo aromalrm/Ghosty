@@ -1,15 +1,9 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NetworkBadge } from "@/features/drafts/components/network-badge";
 import { NETWORK_LABELS, NETWORKS, type Network } from "@/features/drafts/rules";
-import { cn } from "@/lib/utils";
 import { disconnectAccount } from "../actions";
 import type { MyAccount } from "../queries";
-
-// A plain square badge for each network: its initial on its own colour, not its logo.
-const BADGES: Record<Network, { mark: string; className: string }> = {
-  linkedin: { mark: "in", className: "bg-[#0A66C2] text-white" },
-  x: { mark: "X", className: "bg-white text-ink" },
-};
 
 const ABOUT: Record<Network, string> = {
   linkedin: "Posts to your personal profile.",
@@ -29,16 +23,10 @@ export function Accounts({ accounts, liveMode }: { accounts: MyAccount[]; liveMo
         {NETWORKS.map((network) => {
           const account = accounts.find((item) => item.network === network);
           const active = account?.status === "active";
-          const badge = BADGES[network];
           return (
             <li key={network} className="flex flex-col gap-4 rounded-3xl bg-app-card p-5">
               <div className="flex items-start justify-between gap-3">
-                <span
-                  aria-hidden
-                  className={cn("grid size-14 place-items-center rounded-2xl text-[22px] font-bold", badge.className)}
-                >
-                  {badge.mark}
-                </span>
+                <NetworkBadge network={network} size="lg" />
                 {active ? (
                   <span className="flex items-center gap-1 rounded-full bg-[#2CC295]/15 px-2.5 py-1 text-[13px] font-semibold text-[#2CC295]">
                     <Check aria-hidden className="size-3.5" />
