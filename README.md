@@ -11,7 +11,11 @@ pnpm install
 copy .env.example .env.local
 ```
 
-Fill in `.env.local` from Supabase: Project Settings, API Keys.
+Fill in `.env.local`. Where each key comes from, and how to turn on the real backend in production, is in [`docs/setup-keys.md`](docs/setup-keys.md). Check what you filled in (no value is printed):
+
+```bat
+pnpm check:env
+```
 
 Link the Supabase CLI to the project once, then apply migrations and regenerate types:
 
@@ -35,7 +39,7 @@ pnpm evals
 
 - `pnpm test` runs unit tests, plus the two-user RLS test when `.env.local` has the Supabase keys. Without them the RLS test is skipped, not passed.
 - `pnpm test:e2e` starts the dev server and runs the browser tests at desktop and phone sizes. The first time, run `pnpm exec playwright install chromium`.
-- `pnpm evals` is a placeholder until M2 and scores nothing.
+- `pnpm evals` scores the chat prompts against Claude. Without `ANTHROPIC_API_KEY` it skips every case and says so.
 
 ## Supabase Auth settings
 

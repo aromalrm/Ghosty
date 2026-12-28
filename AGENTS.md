@@ -40,6 +40,7 @@ pnpm test
 pnpm test:e2e
 pnpm evals
 pnpm db:types
+pnpm check:env
 ```
 
 Create these scripts in M0. If one doesn't exist yet, say so rather than claiming it passed.
