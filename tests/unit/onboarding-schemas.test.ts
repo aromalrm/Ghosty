@@ -1,53 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { aboutSchema, goalsSchema, MIN_POSTS, postsSchema } from "@/features/onboarding/schemas";
-import { firstUnfinishedStep } from "@/features/onboarding/steps";
+import { postsSchema, profileSchema, startSchema } from "@/features/onboarding/schemas";
 
 const post = (n: number) => `This is past post number ${n}, long enough to count.`;
 
-describe("onboarding answers", () => {
-  it("trims answers and rejects missing ones with a clear message", () => {
-    expect(aboutSchema.parse({ role: "  Founder ", audience: "Designers" })).toEqual({
-      role: "Founder",
-      audience: "Designers",
+describe("the onboarding screen", () => {
+  it("trims what you do and needs a network", () => {
+    expect(startSchema.parse({ role: "  I run a design studio ", network: "x" })).toEqual({
+      role: "I run a design studio",
+      network: "x",
     });
-    const missing = aboutSchema.safeParse({ role: null, audience: "Designers" });
-    expect(missing.error?.issues[0]?.message).toBe("Tell me what you do.");
+    const noNetwork = startSchema.safeParse({ role: "Founder", network: null });
+    expect(noNetwork.error?.issues[0]?.message).toBe("Choose where you post.");
   });
 
-  it("lets off-limits topics be blank", () => {
-    expect(goalsSchema.parse({ goals: "More clients", off_limits_topics: "" }).off_limits_topics).toBe("");
+  it("asks for what you do with a clear message", () => {
+    const missing = startSchema.safeParse({ role: " ", network: "linkedin" });
+    expect(missing.error?.issues[0]?.message).toBe("Tell me what you do, in a few words.");
+  });
+});
+
+describe("the Brain page's About you form", () => {
+  it("lets every answer be blank, and saves blanks as not given", () => {
+    expect(profileSchema.parse({ role: "", audience: "  ", goals: "", off_limits_topics: "" })).toEqual({
+      role: null,
+      audience: null,
+      goals: null,
+      off_limits_topics: "",
+    });
+  });
+
+  it("keeps answers that are given", () => {
+    const parsed = profileSchema.parse({ role: "Founder", audience: "Designers", goals: " More clients ", off_limits_topics: "Politics" });
+    expect(parsed.goals).toBe("More clients");
   });
 });
 
 describe("pasted posts", () => {
-  it("skips empty boxes and needs at least five posts", () => {
-    const four = postsSchema.safeParse({ network: "linkedin", posts: [post(1), post(2), "", post(3), post(4), "  "] });
-    expect(four.error?.issues[0]?.message).toBe(`Paste at least ${MIN_POSTS} posts.`);
+  it("skips empty boxes and needs at least one post", () => {
+    const none = postsSchema.safeParse({ network: "linkedin", posts: ["", "  "] });
+    expect(none.error?.issues[0]?.message).toBe("Paste at least one post.");
 
-    const five = postsSchema.parse({ network: "x", posts: [post(1), "", post(2), post(3), post(4), post(5)] });
-    expect(five.posts).toHaveLength(5);
+    const two = postsSchema.parse({ network: "x", posts: [post(1), "", post(2)] });
+    expect(two.posts).toHaveLength(2);
   });
 
   it("rejects a post that is too short and an unknown network", () => {
-    const short = postsSchema.safeParse({ network: "linkedin", posts: ["hi", post(2), post(3), post(4), post(5)] });
+    const short = postsSchema.safeParse({ network: "linkedin", posts: ["hi", post(2)] });
     expect(short.success).toBe(false);
-    const network = postsSchema.safeParse({ network: "instagram", posts: [1, 2, 3, 4, 5].map(post) });
+    const network = postsSchema.safeParse({ network: "instagram", posts: [1, 2, 3].map(post) });
     expect(network.success).toBe(false);
-  });
-});
-
-describe("resuming onboarding", () => {
-  const blank = { role: null, audience: null, goals: null, postCount: 0 };
-
-  it("goes to the first step that isn't finished", () => {
-    expect(firstUnfinishedStep(blank)).toBe("/onboarding/about");
-    expect(firstUnfinishedStep({ ...blank, role: "Founder", audience: "  " })).toBe("/onboarding/about");
-    expect(firstUnfinishedStep({ ...blank, role: "Founder", audience: "Designers" })).toBe("/onboarding/goals");
-    expect(
-      firstUnfinishedStep({ role: "Founder", audience: "Designers", goals: "Clients", postCount: 0 }),
-    ).toBe("/onboarding/posts");
-    expect(
-      firstUnfinishedStep({ role: "Founder", audience: "Designers", goals: "Clients", postCount: 5 }),
-    ).toBe("/onboarding/voice");
   });
 });

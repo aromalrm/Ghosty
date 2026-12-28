@@ -2,7 +2,7 @@ import { tagged } from "./tagging";
 
 // The head of content's chat prompt. Bump the version whenever the text changes: it is
 // saved on every draft version the agent writes, and evals compare scores by version.
-export const CHAT_PROMPT_VERSION = "chat-v2";
+export const CHAT_PROMPT_VERSION = "chat-v3";
 
 // Everything the agent knows about the user. All of it was written by the user (or pasted
 // by them), so the prompt treats it as data.
@@ -29,6 +29,7 @@ How you work:
 4. Write in the user's voice: follow their voice rules, and use their examples as a guide to sound, not as text to copy.
 5. Look forward. Use past posts to learn the voice, not to recycle old ideas.
 6. Keep replies short and plain. No emoji unless the user's voice uses them.
+7. Most of the user's background is optional and may be missing. Don't hold up a draft for it. If their goals or voice would clearly change a post, ask once, and say they can save it on the Brain page.
 
 Tools:
 - Call saveDraft whenever you write or revise a post, so the user can see and edit it. Pass draftId to revise an existing draft. Keep X posts within 280 characters. Don't paste the full draft into your reply; say in a sentence what you wrote or changed.
@@ -55,7 +56,7 @@ export function buildChatInstructions(brain: Brain, now: Date = new Date()) {
   );
 
   const voice = [
-    tagged("voice_summary", brain.voiceSummary ?? "No voice profile yet. Ask the user to finish onboarding."),
+    tagged("voice_summary", brain.voiceSummary ?? "No voice profile yet. Write plainly, and learn from how the user writes in this chat."),
     list("voice_rules", brain.voiceRules, "None yet."),
     list("sounds_like_them", brain.doExamples, "None yet."),
     list("does_not_sound_like_them", brain.dontExamples, "None yet."),

@@ -7,13 +7,14 @@ import { hasUsageLeft, recordUsage } from "@/lib/ai/usage";
 import { generateVoiceProfile } from "@/lib/ai/voice-profile";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
-import { MIN_POSTS } from "@/features/onboarding/schemas";
+import { MIN_POSTS_FOR_VOICE } from "@/features/onboarding/schemas";
 import { voiceEditSchema, type VoiceFormState } from "./voice-schemas";
 
 type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 // Saved as the prompt version of a profile the user wrote by hand, with no model involved.
 const HAND_WRITTEN = "hand-written";
+const NOT_GIVEN = "Not given.";
 
 type VoiceFields = {
   summary: string;
@@ -61,15 +62,13 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
     supabase.from("source_posts").select("content").eq("user_id", user.id).order("created_at"),
   ]);
   if (profile.error || posts.error) return { error: "We couldn't load your answers. Try again in a minute." };
-  if (!profile.data.role || !profile.data.audience || !profile.data.goals) {
-    return { error: "A few answers are missing. Fill them in first." };
-  }
-  if (posts.data.length < MIN_POSTS) return { error: `Paste at least ${MIN_POSTS} posts first.` };
+  if (posts.data.length < MIN_POSTS_FOR_VOICE) return { error: `Paste at least ${MIN_POSTS_FOR_VOICE} posts first.` };
 
   const result = await generateVoiceProfile({
-    role: profile.data.role,
-    audience: profile.data.audience,
-    goals: profile.data.goals,
+    // These are optional; the voice comes mostly from the posts.
+    role: profile.data.role ?? NOT_GIVEN,
+    audience: profile.data.audience ?? NOT_GIVEN,
+    goals: profile.data.goals ?? NOT_GIVEN,
     offLimitsTopics: profile.data.off_limits_topics,
     posts: posts.data.map((post) => post.content),
   });
@@ -101,7 +100,8 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
 
   if (!saved) return { error: "We couldn't save your voice profile. Try again in a minute." };
 
-  redirect("/onboarding/voice");
+  revalidatePath("/brain");
+  redirect("/brain");
 }
 
 // Checks and saves the review form as a new version. Shared by onboarding and the Brain page.
@@ -125,18 +125,6 @@ async function saveVoiceEdits(formData: FormData): Promise<VoiceFormState & { us
   });
   if (!saved) return { error: "We couldn't save your changes. Try again in a minute." };
   return { saved: true, userId: user.id };
-}
-
-// Saves the user's edits and finishes onboarding.
-export async function saveMyVoiceProfile(_previous: VoiceFormState, formData: FormData): Promise<VoiceFormState> {
-  const result = await saveVoiceEdits(formData);
-  if (!result.userId) return { error: result.error };
-
-  const supabase = await createSupabaseServerClient();
-  const finished = await supabase.from("profiles").update({ onboarding_status: "completed" }).eq("user_id", result.userId);
-  if (finished.error) return { error: "We couldn't save your changes. Try again in a minute." };
-
-  redirect("/chat");
 }
 
 // Saves edits from the Brain page and stays there.

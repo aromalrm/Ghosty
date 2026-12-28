@@ -4,17 +4,15 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
-import { aboutSchema, goalsSchema, type StepFormState } from "@/features/onboarding/schemas";
+import { profileSchema, type StepFormState } from "@/features/onboarding/schemas";
 
 // Edits from the Brain page. Each one checks its input with Zod, writes with the
 // user-scoped client and filters by the signed-in user's id.
 
 const SAVE_FAILED = "We couldn't save that. Try again in a minute.";
 
-const backgroundSchema = aboutSchema.extend(goalsSchema.shape);
-
 export async function updateBackground(_previous: StepFormState, formData: FormData): Promise<StepFormState> {
-  const parsed = backgroundSchema.safeParse({
+  const parsed = profileSchema.safeParse({
     role: formData.get("role"),
     audience: formData.get("audience"),
     goals: formData.get("goals"),

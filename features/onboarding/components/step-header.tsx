@@ -2,23 +2,18 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon } from "@/components/brand/icons";
 import { ScreenTitle } from "@/components/brand/screen";
-import { cn } from "@/lib/utils";
-import { STEPS, type StepHref } from "../steps";
 
 type StepHeaderProps = {
-  step: StepHref;
   backHref: string;
   title: string;
   children: ReactNode;
 };
 
-// Top of every onboarding screen: a back button, one bar per step, then the question.
-export function StepHeader({ step, backHref, title, children }: StepHeaderProps) {
-  const current = STEPS.findIndex((item) => item.href === step);
-
+// Top of a full-screen form, such as adding past posts: a back button, then the question.
+export function StepHeader({ backHref, title, children }: StepHeaderProps) {
   return (
     <>
-      <header className="flex min-h-11 items-center gap-4">
+      <header className="flex min-h-11 items-center">
         <Link
           href={backHref}
           aria-label="Back"
@@ -26,18 +21,6 @@ export function StepHeader({ step, backHref, title, children }: StepHeaderProps)
         >
           <ChevronLeftIcon size={20} />
         </Link>
-        <ol className="flex flex-1 gap-1.5" aria-label={`Step ${current + 1} of ${STEPS.length}`}>
-          {STEPS.map((item, index) => (
-            <li
-              key={item.href}
-              aria-current={index === current ? "step" : undefined}
-              className={cn("h-1.5 flex-1 rounded-full", index <= current ? "bg-white" : "bg-app-raised")}
-            >
-              <span className="sr-only">{item.label}</span>
-            </li>
-          ))}
-        </ol>
-        <span className="w-11 shrink-0" />
       </header>
       <div className="flex flex-col gap-2.5">
         <ScreenTitle>{title}</ScreenTitle>

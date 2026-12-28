@@ -26,7 +26,7 @@ An AI head of content you talk to. Send it a rough idea and it interviews you, d
 
 | # | Feature | Done when |
 |---|---|---|
-| 1 | Sign-up and onboarding | User gives role, audience, goals, off-limits topics and 5+ past posts, and gets a voice profile they can edit |
+| 1 | Sign-up and onboarding | One screen: what the user does and where they post (LinkedIn, X or both), then straight into chat. Audience, goals, off-limits topics, voice profile and past posts are optional and live on the Brain page; 3+ past posts let Ghosty learn the voice |
 | 2 | Chat | Streaming chat that knows the user's Brain; history persists |
 | 3 | Brain | View, edit and delete background, goals, topics, voice rules and memories |
 | 4 | Drafts | Create, revise by chat, edit by hand, see version history and a per-network preview |
@@ -61,7 +61,8 @@ Re-check these before writing each integration.
 | Threads, Instagram | Later | Meta app review; verify requirements before v1.2 |
 
 Consequences:
-- Onboarding must work well from pasted posts alone.
+- Onboarding must stay one short screen. Everything else is optional on the Brain page, and chat must work before any of it is given.
+- Learning a voice must work well from pasted posts alone.
 - Warn about cost when an X draft contains a link, and count X spend per user.
 
 ## 4. Architecture
@@ -205,3 +206,4 @@ Do one milestone at a time. Each ends deployed and demoable.
 - Legal: `/privacy` and `/terms` describe what the app actually stores and sends; have them reviewed before a public launch. `CONTACT_EMAIL` in `lib/constants.ts` is unset until there is a support address. Account deletion is by request for now (deleting data needs a decision first)
 - Limits: daily limits per AI call type are shown on the Brain page and enforced on the server
 - One head only: Ghosty is a Head of Content. The canvas's Head of Growth (growth bets, experiments) is dropped from the product, the site and the plan
+- Onboarding (28 December 2026): one screen, "What do you do, and who for?" plus LinkedIn, X or both, then straight into chat. The network is saved as an ordinary memory ("I post on X."), so no schema change. Audience, goals, off-limits topics, voice and past posts are optional on the Brain page; the voice can be written by hand or learned from 3+ posts. Chat prompt `chat-v3` doesn't hold up drafts for missing background

@@ -4,16 +4,17 @@ import { savePosts } from "@/features/onboarding/actions";
 import { PostsForm } from "@/features/onboarding/components/posts-form";
 import { StepHeader } from "@/features/onboarding/components/step-header";
 import { getMySourcePosts } from "@/features/onboarding/queries";
-import { MIN_POSTS } from "@/features/onboarding/schemas";
+import { MIN_POSTS_FOR_VOICE } from "@/features/onboarding/schemas";
 import OnboardingLoading from "../loading";
 
-export const metadata: Metadata = { title: "Your posts" };
+export const metadata: Metadata = { title: "Your past posts" };
 
 export default function PostsStepPage() {
   return (
     <>
-      <StepHeader step="/onboarding/posts" backHref="/onboarding/goals" title="Show me how you write.">
-        Paste {MIN_POSTS} or more posts you&apos;ve already shared. I&apos;ll learn your voice from these.
+      <StepHeader backHref="/brain" title="Show me how you write.">
+        Paste a few posts you&apos;ve already shared. I&apos;ll learn your voice from {MIN_POSTS_FOR_VOICE} or more, and I never
+        post them again.
       </StepHeader>
       <Suspense fallback={<OnboardingLoading />}>
         <SavedPostsForm />

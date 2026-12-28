@@ -10,12 +10,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { deleteMemory, deleteSourcePost, updateBackground } from "@/features/brain/actions";
 import { MemoryForm } from "@/features/brain/components/memory-form";
 import { VoiceReviewForm } from "@/features/brain/components/voice-review-form";
+import { WriteVoiceButton } from "@/features/brain/components/write-voice-button";
 import { getMyMemories } from "@/features/brain/queries";
-import { updateMyVoiceProfile } from "@/features/brain/voice-actions";
+import { updateMyVoiceProfile, writeMyVoiceProfile } from "@/features/brain/voice-actions";
 import { getMyVoiceProfile } from "@/features/brain/voice-queries";
 import { TextStepForm } from "@/features/onboarding/components/text-step-form";
-import { getMyProfile, getMySourcePosts } from "@/features/onboarding/queries";
-import { MIN_POSTS } from "@/features/onboarding/schemas";
+import { countMySourcePosts, getMyProfile, getMySourcePosts } from "@/features/onboarding/queries";
+import { MIN_POSTS_FOR_VOICE } from "@/features/onboarding/schemas";
 
 export const metadata: Metadata = { title: "Brain" };
 
@@ -24,14 +25,14 @@ export default function BrainPage() {
   return (
     <AppPage title="Brain">
       <p className="-mt-2 text-[17px] leading-[1.4] text-app-muted">
-        What I know about you. I read all of this before I write, and you can change any of it.
+        What I know about you. I read all of this before I write. Everything is optional, and you can change any of it.
       </p>
       <Section title="About you">
         <Suspense fallback={<SectionSkeleton rows={2} />}>
           <Background />
         </Suspense>
       </Section>
-      <Section title="Your voice">
+      <Section title="Your voice" description="How you sound: a short summary, rules I follow, and lines that do and don't sound like you.">
         <Suspense fallback={<SectionSkeleton rows={3} />}>
           <Voice />
         </Suspense>
@@ -66,6 +67,7 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
+// Everything here is optional. Onboarding only asks what you do; the rest helps me write better.
 async function Background() {
   const profile = await getMyProfile();
   return (
@@ -73,12 +75,26 @@ async function Background() {
       action={updateBackground}
       submitLabel="Save"
       fields={[
-        { name: "role", label: "What you do", defaultValue: profile.role ?? "", required: true, maxLength: 300 },
-        { name: "audience", label: "Who you write for", defaultValue: profile.audience ?? "", required: true, maxLength: 300 },
-        { name: "goals", label: "What your posts should do", defaultValue: profile.goals ?? "", required: true, multiline: true, maxLength: 500 },
+        { name: "role", label: "What you do", defaultValue: profile.role ?? "", maxLength: 300 },
+        {
+          name: "audience",
+          label: "Who you write for",
+          placeholder: "Founders hiring their first designer",
+          defaultValue: profile.audience ?? "",
+          maxLength: 300,
+        },
+        {
+          name: "goals",
+          label: "What your posts should do",
+          placeholder: "Win two new clients a month",
+          defaultValue: profile.goals ?? "",
+          multiline: true,
+          maxLength: 500,
+        },
         {
           name: "off_limits_topics",
           label: "Topics to stay away from",
+          hint: "Clients by name, politics, anything personal. I never write about these.",
           defaultValue: profile.off_limits_topics,
           multiline: true,
           maxLength: 500,
@@ -89,28 +105,49 @@ async function Background() {
 }
 
 async function Voice() {
-  const voice = await getMyVoiceProfile();
+  const [voice, postCount] = await Promise.all([getMyVoiceProfile(), countMySourcePosts()]);
+  const canLearn = postCount >= MIN_POSTS_FOR_VOICE && Boolean(process.env.ANTHROPIC_API_KEY);
+
   if (!voice) {
     return (
-      <p className="text-[15px] text-app-muted">
-        No voice profile yet.{" "}
-        <Link href="/onboarding/voice" className="text-content underline">
-          Write it from your posts
-        </Link>
-        .
-      </p>
+      <>
+        <p className="text-[15px] leading-[1.4] text-app-muted">
+          {canLearn
+            ? "I can learn how you write from your past posts, or you can describe it yourself below."
+            : `Describe how you write in a few lines, or add ${MIN_POSTS_FOR_VOICE} or more past posts below and I'll learn it from them.`}
+        </p>
+        {canLearn ? <WriteVoiceButton action={writeMyVoiceProfile} label="Learn my voice from my posts" /> : null}
+        <VoiceReviewForm
+          action={updateMyVoiceProfile}
+          submitLabel="Save my voice"
+          summary=""
+          rules={[{ text: "", evidence: null }]}
+          doExamples={[]}
+          dontExamples={[]}
+        />
+      </>
     );
   }
   return (
-    <VoiceReviewForm
-      key={voice.version}
-      action={updateMyVoiceProfile}
-      submitLabel="Save my voice"
-      summary={voice.summary}
-      rules={voice.rules}
-      doExamples={voice.do_examples}
-      dontExamples={voice.dont_examples}
-    />
+    <>
+      <VoiceReviewForm
+        key={voice.version}
+        action={updateMyVoiceProfile}
+        submitLabel="Save my voice"
+        summary={voice.summary}
+        rules={voice.rules}
+        doExamples={voice.do_examples}
+        dontExamples={voice.dont_examples}
+      />
+      {canLearn ? (
+        <WriteVoiceButton
+          action={writeMyVoiceProfile}
+          label="Write it again from my posts"
+          variant="quiet"
+          confirmText="This replaces your voice, including any changes you made by hand."
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -133,9 +170,11 @@ async function Posts() {
   const posts = await getMySourcePosts();
   return (
     <>
-      {posts.length < MIN_POSTS ? (
+      {posts.length < MIN_POSTS_FOR_VOICE ? (
         <p className="text-[15px] text-app-muted">
-          I learn best from at least {MIN_POSTS} posts. You have {posts.length}.
+          {posts.length === 0
+            ? `None yet. Add ${MIN_POSTS_FOR_VOICE} or more and I'll learn your voice from them.`
+            : `I learn your voice from ${MIN_POSTS_FOR_VOICE} or more posts. You have ${posts.length}.`}
         </p>
       ) : null}
       <ul className="flex flex-col gap-2">
@@ -147,7 +186,7 @@ async function Posts() {
         ))}
       </ul>
       <Link href="/onboarding/posts" className={buttonVariants({ variant: "quiet", size: "sm", className: "self-start" })}>
-        Add or replace posts
+        {posts.length === 0 ? "Add past posts" : "Add or replace posts"}
       </Link>
     </>
   );

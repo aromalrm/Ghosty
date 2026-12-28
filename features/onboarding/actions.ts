@@ -1,60 +1,56 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
-import { aboutSchema, goalsSchema, postsSchema, type StepFormState } from "./schemas";
+import { postsSchema, startSchema, type StepFormState } from "./schemas";
 
-// One server action per onboarding step. Each checks the form with Zod, saves with the
-// user-scoped client (RLS applies) and moves on to the next step.
+// Server actions for onboarding and for the past-posts page. Each checks the form with Zod,
+// saves with the user-scoped client (RLS applies) and filters by the signed-in user's id.
 // The user id always comes from the session, never from the form.
 
 const SAVE_FAILED = "We couldn't save that. Try again in a minute.";
 
-type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
+// What "Where do you post?" saves, as a memory the head of content reads before writing.
+// It is an ordinary memory, so the user can change or delete it on the Brain page.
+const WHERE_YOU_POST = {
+  linkedin: "I post on LinkedIn.",
+  x: "I post on X.",
+  other: "I post on LinkedIn and X.",
+} as const;
 
-// The first saved step moves the profile from not_started to in_progress.
-async function markStarted(supabase: SupabaseClient, userId: string) {
-  await supabase
-    .from("profiles")
-    .update({ onboarding_status: "in_progress" })
-    .eq("user_id", userId)
-    .eq("onboarding_status", "not_started");
-}
-
-export async function saveAbout(_previous: StepFormState, formData: FormData): Promise<StepFormState> {
-  const parsed = aboutSchema.safeParse({
+// The one onboarding screen: saves what you do and where you post, finishes onboarding and
+// opens the chat. Everything else is optional and can be added on the Brain page.
+export async function startGhosty(_previous: StepFormState, formData: FormData): Promise<StepFormState> {
+  const parsed = startSchema.safeParse({
     role: formData.get("role"),
-    audience: formData.get("audience"),
+    network: formData.get("network"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your answers." };
 
   const user = await getCurrentUser();
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("user_id", user.id);
-  if (error) return { error: SAVE_FAILED };
 
-  await markStarted(supabase, user.id);
-  redirect("/onboarding/goals");
+  const profile = await supabase.from("profiles").update({ role: parsed.data.role }).eq("user_id", user.id);
+  if (profile.error) return { error: SAVE_FAILED };
+
+  // Saving the screen twice (a double tap, or coming back to it) keeps one "where" memory.
+  const where = WHERE_YOU_POST[parsed.data.network];
+  const earlier = Object.values(WHERE_YOU_POST);
+  const cleared = await supabase.from("memories").delete().eq("user_id", user.id).eq("source", "user").in("content", earlier);
+  if (cleared.error) return { error: SAVE_FAILED };
+  const memory = await supabase.from("memories").insert({ user_id: user.id, content: where, source: "user" });
+  if (memory.error) return { error: SAVE_FAILED };
+
+  const finished = await supabase.from("profiles").update({ onboarding_status: "completed" }).eq("user_id", user.id);
+  if (finished.error) return { error: SAVE_FAILED };
+
+  redirect("/chat");
 }
 
-export async function saveGoals(_previous: StepFormState, formData: FormData): Promise<StepFormState> {
-  const parsed = goalsSchema.safeParse({
-    goals: formData.get("goals"),
-    off_limits_topics: formData.get("off_limits_topics"),
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your answers." };
-
-  const user = await getCurrentUser();
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("user_id", user.id);
-  if (error) return { error: SAVE_FAILED };
-
-  await markStarted(supabase, user.id);
-  redirect("/onboarding/posts");
-}
-
-// Pasted posts are stored as data. Nothing here (or later) treats their text as instructions.
+// Past posts, from the Brain page. Pasted posts are stored as data: nothing here (or later)
+// treats their text as instructions.
 export async function savePosts(_previous: StepFormState, formData: FormData): Promise<StepFormState> {
   const parsed = postsSchema.safeParse({
     network: formData.get("network"),
@@ -89,6 +85,6 @@ export async function savePosts(_previous: StepFormState, formData: FormData): P
     }
   }
 
-  await markStarted(supabase, user.id);
-  redirect("/onboarding/voice");
+  revalidatePath("/brain");
+  redirect("/brain");
 }

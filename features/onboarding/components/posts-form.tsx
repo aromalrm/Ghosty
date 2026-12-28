@@ -5,17 +5,9 @@ import { CloseIcon, PlusIcon } from "@/components/brand/icons";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-import {
-  MAX_POST_LENGTH,
-  MAX_POSTS,
-  MIN_POSTS,
-  NETWORKS,
-  type StepFormState,
-} from "../schemas";
+import { MAX_POST_LENGTH, MAX_POSTS, MIN_POSTS_FOR_VOICE, type StepFormState } from "../schemas";
 import { FormError } from "./form-error";
-
-type Network = (typeof NETWORKS)[number]["value"];
+import { NetworkPicker, type Network } from "./network-picker";
 
 type PostsFormProps = {
   action: (previous: StepFormState, formData: FormData) => Promise<StepFormState>;
@@ -28,7 +20,7 @@ type PostBox = { id: number; text: string };
 
 function startingBoxes(posts: string[]): PostBox[] {
   const texts = [...posts];
-  while (texts.length < MIN_POSTS) texts.push("");
+  while (texts.length < MIN_POSTS_FOR_VOICE) texts.push("");
   return texts.map((text, index) => ({ id: index, text }));
 }
 
@@ -55,37 +47,14 @@ export function PostsForm({ action, defaultNetwork, defaultPosts }: PostsFormPro
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-[18px]">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[15px] font-semibold">Where did these go out?</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-app-card p-1">
-          {NETWORKS.map((option) => (
-            <label
-              key={option.value}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-center text-[15px] font-semibold transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/60",
-                network === option.value ? "bg-white text-ink" : "text-app-muted hover:text-white",
-              )}
-            >
-              <input
-                type="radio"
-                name="network"
-                value={option.value}
-                checked={network === option.value}
-                onChange={() => setNetwork(option.value)}
-                className="sr-only"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <NetworkPicker legend="Where did these go out?" value={network} onChange={setNetwork} />
 
       <ol className="flex flex-col gap-3">
         {boxes.map((box, index) => (
           <li key={box.id} className="flex flex-col gap-2">
             <div className="flex min-h-8 items-center justify-between">
               <Label htmlFor={`post-${box.id}`}>Post {index + 1}</Label>
-              {boxes.length > MIN_POSTS ? (
+              {boxes.length > 1 ? (
                 <button
                   type="button"
                   onClick={() => removeBox(box.id)}
@@ -116,9 +85,9 @@ export function PostsForm({ action, defaultNetwork, defaultPosts }: PostsFormPro
       ) : null}
 
       <p role="status" className="text-[15px] text-app-muted">
-        {filledCount >= MIN_POSTS
-          ? `${filledCount} posts ready.`
-          : `${filledCount} of ${MIN_POSTS} posts so far.`}
+        {filledCount >= MIN_POSTS_FOR_VOICE
+          ? `${filledCount} posts ready. That's enough for me to learn your voice.`
+          : `${filledCount} of ${MIN_POSTS_FOR_VOICE} posts so far. I learn your voice from ${MIN_POSTS_FOR_VOICE} or more.`}
       </p>
 
       <FormError message={state.error} />
