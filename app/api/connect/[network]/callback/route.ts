@@ -13,11 +13,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ net
   const url = new URL(request.url);
   const origin = url.origin;
   const parsed = networkSchema.safeParse((await context.params).network);
-  if (!parsed.success) return NextResponse.redirect(`${origin}/calendar?connect_error=unknown`);
+  if (!parsed.success) return NextResponse.redirect(`${origin}/accounts?connect_error=unknown`);
   const network = parsed.data;
 
   const finish = (query: string) => {
-    const response = NextResponse.redirect(`${origin}/calendar?${query}`);
+    const response = NextResponse.redirect(`${origin}/accounts?${query}`);
     response.cookies.delete({ name: cookieName(network), path: `/api/connect/${network}` });
     return response;
   };

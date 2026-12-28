@@ -5,6 +5,7 @@ import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/brand/icons";
 import { getMyTimezone } from "@/features/calendar/queries";
 import { CsvImportForm } from "@/features/results/components/csv-import-form";
+import { NetworkSummary } from "@/features/results/components/network-summary";
 import { ResultList } from "@/features/results/components/result-list";
 import { ReviewView } from "@/features/results/components/review-view";
 import { WriteReviewForm } from "@/features/results/components/write-review-form";
@@ -16,16 +17,28 @@ export const metadata: Metadata = { title: "Results" };
 
 export default function ResultsPage({ searchParams }: PageProps<"/results">) {
   return (
-    <AppPage title="Results">
-      <Suspense fallback={<SectionSkeleton rows={3} />}>
-        <Review searchParams={searchParams} />
+    <AppPage title="Results" description="How your posts did, and what to write next." width="wide">
+      <Suspense fallback={<SectionSkeleton rows={1} />}>
+        <Summary />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton rows={4} />}>
-        <Posts />
-      </Suspense>
-      <CsvImportForm />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Suspense fallback={<SectionSkeleton rows={3} />}>
+          <Review searchParams={searchParams} />
+        </Suspense>
+        <div className="flex flex-col gap-6">
+          <Suspense fallback={<SectionSkeleton rows={4} />}>
+            <Posts />
+          </Suspense>
+          <CsvImportForm />
+        </div>
+      </div>
     </AppPage>
   );
+}
+
+async function Summary() {
+  const rows = await listMyResults(30);
+  return <NetworkSummary rows={rows} />;
 }
 
 async function Review({ searchParams }: { searchParams: PageProps<"/results">["searchParams"] }) {

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import { weeklyReviewSchema, type WeeklyReview } from "@/lib/ai/weekly-review";
@@ -7,11 +8,12 @@ import { reviewFactsSchema, type ReviewFacts } from "./facts";
 
 // Reads for the Results page. Call inside <Suspense>.
 
-export async function listMyResults(days = 30) {
+// Wrapped in React's cache(), so the summary and the list on one page share one read.
+export const listMyResults = cache(async (days: number = 30) => {
   const user = await getCurrentUser();
   const supabase = await createSupabaseServerClient();
   return loadResults(supabase, user.id, { since: new Date(Date.now() - days * 24 * 60 * 60 * 1000) });
-}
+});
 
 export type SavedReview = { review: WeeklyReview; facts: ReviewFacts; createdAt: string };
 

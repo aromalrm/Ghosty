@@ -9,7 +9,7 @@ import { isUiPreview } from "@/lib/preview/mode";
 // Starts connecting a LinkedIn or X account through the network's own OAuth page.
 export async function GET(request: Request, context: { params: Promise<{ network: string }> }) {
   const origin = new URL(request.url).origin;
-  const back = (query: string) => NextResponse.redirect(`${origin}/calendar?${query}`);
+  const back = (query: string) => NextResponse.redirect(`${origin}/accounts?${query}`);
 
   const parsed = networkSchema.safeParse((await context.params).network);
   if (!parsed.success) return back("connect_error=unknown");

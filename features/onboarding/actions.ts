@@ -86,5 +86,5 @@ export async function savePosts(_previous: StepFormState, formData: FormData): P
   }
 
   revalidatePath("/brain");
-  redirect("/brain");
+  redirect("/brain?section=posts");
 }

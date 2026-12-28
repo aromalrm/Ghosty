@@ -1,6 +1,6 @@
 // Routes that need a signed-in user. Keep in sync with the folders in app/(app) and
 // app/(onboarding).
-const APP_ROUTE_PREFIXES = ["/chat", "/drafts", "/calendar", "/results", "/brain", "/onboarding"];
+const APP_ROUTE_PREFIXES = ["/chat", "/drafts", "/calendar", "/results", "/brain", "/accounts", "/onboarding"];
 
 // Routes only for signed-out visitors.
 const AUTH_ROUTE_PREFIXES = ["/sign-in", "/sign-up"];

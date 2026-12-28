@@ -16,7 +16,7 @@ test("landing page leads to the Hello screen and on to sign-up", async ({ page }
 test("signed-out visitors are sent from /chat to sign-in", async ({ page }) => {
   await page.goto("/chat");
   await expect(page).toHaveURL(/\/sign-in$/);
-  for (const path of ["/onboarding/posts", "/drafts", "/calendar", "/results", "/brain", "/chat/00000000-0000-4000-8000-000000000001"]) {
+  for (const path of ["/onboarding/posts", "/drafts", "/calendar", "/results", "/brain", "/accounts", "/chat/00000000-0000-4000-8000-000000000001"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in$/);
   }

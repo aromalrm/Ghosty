@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { BarChart3, Brain, CalendarDays, FileText, MessageSquare, type LucideIcon } from "lucide-react";
+import { BarChart3, Brain, CalendarDays, FileText, MessageSquare, Plug, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Calendar", icon: CalendarDays, href: "/calendar" },
   { label: "Brain", icon: Brain, href: "/brain" },
   { label: "Results", icon: BarChart3, href: "/results" },
+  { label: "Accounts", icon: Plug, href: "/accounts" },
 ];
 
 // A client component only so it can read the current path and mark the active item.

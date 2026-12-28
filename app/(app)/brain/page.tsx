@@ -3,7 +3,7 @@ import { usageToday } from "@/lib/ai/usage";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
 import { CloseIcon } from "@/components/brand/icons";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,52 +17,90 @@ import { getMyVoiceProfile } from "@/features/brain/voice-queries";
 import { TextStepForm } from "@/features/onboarding/components/text-step-form";
 import { countMySourcePosts, getMyProfile, getMySourcePosts } from "@/features/onboarding/queries";
 import { MIN_POSTS_FOR_VOICE } from "@/features/onboarding/schemas";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Brain" };
 
-// Everything the head of content knows about you, in one place to view, edit and delete.
-export default function BrainPage() {
+const SECTIONS = [
+  { id: "about", label: "About you", description: "What you do, who you write for, and what your posts should do." },
+  { id: "voice", label: "Your voice", description: "How you sound: a short summary, rules I follow, and lines that do and don't sound like you." },
+  { id: "memories", label: "Memories", description: "Facts to keep in mind: news, numbers, people, things not to mention yet." },
+  { id: "posts", label: "Past posts", description: "I learn your voice from these. I never post them again." },
+  { id: "limits", label: "Today's limits", description: "These reset over 24 hours, so a busy day never locks you out for long." },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+function chosenSection(value: string | string[] | undefined): SectionId {
+  return SECTIONS.find((section) => section.id === value)?.id ?? "about";
+}
+
+// Everything the head of content knows about you: a list of sections on the left and the
+// chosen one on the right (on phones the list becomes a row of tabs). All of it is optional.
+export default function BrainPage({ searchParams }: PageProps<"/brain">) {
   return (
-    <AppPage title="Brain">
-      <p className="-mt-2 text-[17px] leading-[1.4] text-app-muted">
-        What I know about you. I read all of this before I write. Everything is optional, and you can change any of it.
-      </p>
-      <Section title="About you">
-        <Suspense fallback={<SectionSkeleton rows={2} />}>
-          <Background />
+    <AppPage
+      title="Brain"
+      description="What I know about you. I read all of this before I write. Everything is optional."
+      width="wide"
+    >
+      <div className="grid items-start gap-6 md:grid-cols-[220px_1fr] md:gap-10">
+        <Suspense fallback={<SectionNav current={null} />}>
+          <ChosenNav searchParams={searchParams} />
         </Suspense>
-      </Section>
-      <Section title="Your voice" description="How you sound: a short summary, rules I follow, and lines that do and don't sound like you.">
         <Suspense fallback={<SectionSkeleton rows={3} />}>
-          <Voice />
+          <ChosenSection searchParams={searchParams} />
         </Suspense>
-      </Section>
-      <Section title="Memories" description="Facts to keep in mind: news, numbers, people, things not to mention yet.">
-        <MemoryForm />
-        <Suspense fallback={<SectionSkeleton rows={2} />}>
-          <Memories />
-        </Suspense>
-      </Section>
-      <Section title="Your past posts" description="I learn your voice from these. I never post them again.">
-        <Suspense fallback={<SectionSkeleton rows={3} />}>
-          <Posts />
-        </Suspense>
-      </Section>
-      <Section title="Today's limits" description="These reset over 24 hours, so a busy day never locks you out for long.">
-        <Suspense fallback={<SectionSkeleton rows={2} />}>
-          <Limits />
-        </Suspense>
-      </Section>
+      </div>
     </AppPage>
   );
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+async function ChosenNav({ searchParams }: { searchParams: PageProps<"/brain">["searchParams"] }) {
+  const params = await searchParams;
+  return <SectionNav current={chosenSection(params.section)} />;
+}
+
+function SectionNav({ current }: { current: SectionId | null }) {
   return (
-    <section className="flex flex-col gap-3 border-t border-app-line pt-6">
-      <h2 className="text-[21px] font-semibold">{title}</h2>
-      {description ? <p className="-mt-1 text-[15px] leading-[1.4] text-app-muted">{description}</p> : null}
-      {children}
+    <nav aria-label="Brain sections" className="-mx-5 flex gap-1 overflow-x-auto px-5 md:sticky md:top-6 md:mx-0 md:flex-col md:px-0">
+      {SECTIONS.map((section) => (
+        <Link
+          key={section.id}
+          href={`/brain?section=${section.id}`}
+          aria-current={current === section.id ? "page" : undefined}
+          className={cn(
+            "flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap",
+            current === section.id ? "bg-app-raised text-white" : "text-app-muted hover:bg-app-card hover:text-white",
+          )}
+        >
+          {section.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+async function ChosenSection({ searchParams }: { searchParams: PageProps<"/brain">["searchParams"] }) {
+  const params = await searchParams;
+  const id = chosenSection(params.section);
+  const section = SECTIONS.find((item) => item.id === id) ?? SECTIONS[0];
+  return (
+    <section className="flex min-w-0 max-w-[720px] flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[24px] font-semibold tracking-[-0.02em]">{section.label}</h2>
+        <p className="text-[15px] leading-[1.4] text-app-muted">{section.description}</p>
+      </div>
+      {id === "about" ? <Background /> : null}
+      {id === "voice" ? <Voice /> : null}
+      {id === "memories" ? (
+        <>
+          <MemoryForm />
+          <Memories />
+        </>
+      ) : null}
+      {id === "posts" ? <Posts /> : null}
+      {id === "limits" ? <Limits /> : null}
     </section>
   );
 }
@@ -112,9 +150,17 @@ async function Voice() {
     return (
       <>
         <p className="text-[15px] leading-[1.4] text-app-muted">
-          {canLearn
-            ? "I can learn how you write from your past posts, or you can describe it yourself below."
-            : `Describe how you write in a few lines, or add ${MIN_POSTS_FOR_VOICE} or more past posts below and I'll learn it from them.`}
+          {canLearn ? (
+            "I can learn how you write from your past posts, or you can describe it yourself below."
+          ) : (
+            <>
+              Describe how you write in a few lines, or{" "}
+              <Link href="/brain?section=posts" className="text-content underline">
+                add {MIN_POSTS_FOR_VOICE} or more past posts
+              </Link>{" "}
+              and I&apos;ll learn it from them.
+            </>
+          )}
         </p>
         {canLearn ? <WriteVoiceButton action={writeMyVoiceProfile} label="Learn my voice from my posts" /> : null}
         <VoiceReviewForm

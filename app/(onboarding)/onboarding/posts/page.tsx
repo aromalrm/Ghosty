@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Your past posts" };
 export default function PostsStepPage() {
   return (
     <>
-      <StepHeader backHref="/brain" title="Show me how you write.">
+      <StepHeader backHref="/brain?section=posts" title="Show me how you write.">
         Paste a few posts you&apos;ve already shared. I&apos;ll learn your voice from {MIN_POSTS_FOR_VOICE} or more, and I never
         post them again.
       </StepHeader>

@@ -15,7 +15,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <OnboardingGate />
       </Suspense>
-      <aside className="flex flex-col gap-4 border-b border-app-line p-3 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-4">
+      <aside className="flex flex-col gap-4 border-b border-app-line p-3 md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:p-4">
         <Link
           href="/chat"
           className="flex items-center gap-[9px] px-3 pt-1 font-display text-[19px] font-semibold tracking-[-0.03em]"
@@ -24,7 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {APP_NAME}
         </Link>
         <AppNav />
-        <div className="md:mt-auto">
+        <div className="md:mt-auto md:border-t md:border-app-line md:pt-3">
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>

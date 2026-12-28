@@ -3,118 +3,157 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/brand/icons";
-import { Accounts } from "@/features/calendar/components/accounts";
-import { getMyTimezone, listMyAccounts, listMyCalendar } from "@/features/calendar/queries";
+import { getMyTimezone, listMyCalendar, type CalendarItem } from "@/features/calendar/queries";
 import { STATUS_LABELS } from "@/features/drafts/components/status-label";
-import { NETWORK_LABELS, NETWORKS } from "@/features/drafts/rules";
-import { isLiveMode } from "@/lib/social";
+import { NETWORK_LABELS } from "@/features/drafts/rules";
 import { addDays, formatDateKey, formatInZone, isDateKey, weekStart, zonedDateKey, zonedTimeToUtc } from "@/lib/time";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Calendar" };
 
-const CONNECT_ERRORS: Record<string, string> = {
-  not_configured: "Connecting this network isn't switched on yet.",
-  preview: "This is the design preview, so accounts can't be connected.",
-  denied: "You didn't allow access, so nothing was connected.",
-  expired: "That sign-in took too long or came from another browser. Try again.",
-  failed: "We couldn't connect the account. Try again in a minute.",
-  unknown: "That network isn't supported.",
-};
+type View = "3days" | "week";
 
-export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
-  return (
-    <AppPage title="Calendar">
-      <Suspense fallback={<SectionSkeleton rows={4} />}>
-        <Week searchParams={searchParams} />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton rows={2} />}>
-        <AccountsSection />
-      </Suspense>
-    </AppPage>
-  );
-}
+const VIEWS: { value: View; label: string }[] = [
+  { value: "3days", label: "3 days" },
+  { value: "week", label: "Week" },
+];
 
 function one(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
 }
 
-async function Week({ searchParams }: { searchParams: PageProps<"/calendar">["searchParams"] }) {
+function calendarHref(view: View, start: string) {
+  return `/calendar?view=${view}&start=${start}`;
+}
+
+export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
+  return (
+    <AppPage title="Calendar" width="wide">
+      <Suspense fallback={<SectionSkeleton rows={4} />}>
+        <Days searchParams={searchParams} />
+      </Suspense>
+    </AppPage>
+  );
+}
+
+// "3 days" starts on the chosen day (today by default); "Week" starts on its Monday.
+async function Days({ searchParams }: { searchParams: PageProps<"/calendar">["searchParams"] }) {
   const params = await searchParams;
   const timezone = await getMyTimezone();
   const today = zonedDateKey(new Date(), timezone);
-  const requested = one(params.week);
-  const monday = weekStart(requested && isDateKey(requested) ? requested : today);
-  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-  const from = zonedTimeToUtc(`${monday}T00:00`, timezone) ?? new Date();
-  const to = zonedTimeToUtc(`${addDays(monday, 7)}T00:00`, timezone) ?? new Date();
-  const items = await listMyCalendar(from, to);
+  const view: View = one(params.view) === "week" ? "week" : "3days";
+  const requested = one(params.start) ?? one(params.week);
+  const chosen = requested && isDateKey(requested) ? requested : today;
+  const start = view === "week" ? weekStart(chosen) : chosen;
+  const length = view === "week" ? 7 : 3;
+  const days = Array.from({ length }, (_, index) => addDays(start, index));
 
-  const connected = one(params.connected);
-  const connectError = one(params.connect_error);
-  const network = NETWORKS.find((item) => item === (connected ?? one(params.network)));
+  const from = zonedTimeToUtc(`${start}T00:00`, timezone) ?? new Date();
+  const to = zonedTimeToUtc(`${addDays(start, length)}T00:00`, timezone) ?? new Date();
+  const items = await listMyCalendar(from, to);
+  const range = `${formatDateKey(start, { month: "short", day: "numeric" })} – ${formatDateKey(addDays(start, length - 1), { month: "short", day: "numeric" })}`;
 
   return (
-    <section className="flex flex-col gap-4">
-      {connected && network ? (
-        <p role="status" className="rounded-2xl bg-app-card px-4 py-3 text-[15px]">
-          {NETWORK_LABELS[network]} is connected.
-        </p>
-      ) : null}
-      {connectError ? (
-        <p role="alert" className="rounded-2xl bg-app-card px-4 py-3 text-[15px] text-destructive">
-          {CONNECT_ERRORS[connectError] ?? CONNECT_ERRORS.failed}
-        </p>
-      ) : null}
-
-      <div className="flex items-center gap-2">
-        <Link href={`/calendar?week=${addDays(monday, -7)}`} aria-label="Previous week" className="grid size-11 place-items-center rounded-full bg-app-raised">
-          <ChevronLeftIcon size={20} />
-        </Link>
-        <h2 className="flex-1 text-center text-[17px] font-semibold">
-          {formatDateKey(monday, { month: "short", day: "numeric" })} – {formatDateKey(addDays(monday, 6), { month: "short", day: "numeric" })}
-        </h2>
-        <Link href={`/calendar?week=${addDays(monday, 7)}`} aria-label="Next week" className="grid size-11 place-items-center rounded-full bg-app-raised">
-          <ChevronRightIcon size={20} />
-        </Link>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5">
+          <Link
+            href={calendarHref(view, addDays(start, -length))}
+            aria-label={view === "week" ? "Previous week" : "Previous days"}
+            className="grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
+          >
+            <ChevronLeftIcon size={18} />
+          </Link>
+          <Link
+            href={calendarHref(view, today)}
+            className="flex h-10 items-center rounded-full border border-app-line px-4 text-[15px] font-medium hover:bg-app-card"
+          >
+            Today
+          </Link>
+          <Link
+            href={calendarHref(view, addDays(start, length))}
+            aria-label={view === "week" ? "Next week" : "Next days"}
+            className="grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
+          >
+            <ChevronRightIcon size={18} />
+          </Link>
+        </div>
+        <h2 className="text-[17px] font-semibold">{range}</h2>
+        <span className="text-[15px] text-app-muted">{timezone}</span>
+        <nav aria-label="Calendar view" className="ml-auto flex rounded-full bg-app-card p-1">
+          {VIEWS.map((option) => (
+            <Link
+              key={option.value}
+              href={calendarHref(option.value, chosen)}
+              aria-current={view === option.value ? "page" : undefined}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-[15px] font-medium",
+                view === option.value ? "bg-white text-ink" : "text-app-muted hover:text-white",
+              )}
+            >
+              {option.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
       {items.length === 0 ? (
         <p className="text-[15px] text-app-muted">
-          Nothing scheduled this week. Approve a draft and it shows up here.{" "}
+          Nothing scheduled here yet. Approve a draft and it shows up on its day.{" "}
           <Link href="/drafts" className="text-content underline">
             See drafts
           </Link>
         </p>
       ) : null}
 
-      <ol className="grid gap-2 md:grid-cols-7">
+      <ol className={cn("grid gap-3", view === "week" ? "md:grid-cols-4 xl:grid-cols-7" : "md:grid-cols-3")}>
         {days.map((day) => {
           const dayItems = items.filter((item) => zonedDateKey(new Date(item.at), timezone) === day);
+          const isToday = day === today;
           return (
             <li
               key={day}
-              className={`flex min-h-20 flex-col gap-2 rounded-2xl p-3 ${day === today ? "bg-app-raised" : "bg-app-card"} ${dayItems.length === 0 ? "max-md:hidden" : ""}`}
+              className={cn(
+                "flex min-h-40 flex-col gap-3 rounded-3xl p-4",
+                isToday ? "bg-app-raised" : "bg-app-card",
+                // In the week view, phones skip empty days other than today.
+                view === "week" && dayItems.length === 0 && !isToday ? "max-md:hidden" : "",
+              )}
             >
-              <span className="text-sm text-app-muted">{formatDateKey(day, { weekday: "short", day: "numeric" })}</span>
+              <div className="flex flex-col">
+                <span className="text-[19px] font-semibold">
+                  {isToday ? "Today" : formatDateKey(day, { weekday: "long" })}
+                </span>
+                <span className="text-sm text-app-muted">{formatDateKey(day, { month: "short", day: "numeric" })}</span>
+              </div>
               {dayItems.map((item) => (
-                <Link key={item.id} href={`/drafts/${item.draftId}`} className="flex flex-col rounded-xl bg-background/40 p-2 hover:bg-background/70">
-                  <span className="text-xs text-app-muted">
-                    {formatInZone(new Date(item.at), timezone, { hour: "numeric", minute: "2-digit" })} · {NETWORK_LABELS[item.network]}
-                  </span>
-                  <span className="line-clamp-2 text-[15px] leading-[1.3]">{item.title}</span>
-                  <span className="text-xs text-app-muted">{STATUS_LABELS[item.status] ?? item.status}</span>
-                </Link>
+                <DayItem key={item.id} item={item} timezone={timezone} />
               ))}
+              {dayItems.length === 0 ? (
+                <Link
+                  href="/chat"
+                  className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-app-line p-4 text-center text-[15px] text-app-muted hover:border-white/40 hover:text-white"
+                >
+                  <span>Open</span>
+                  {view === "3days" ? <span className="text-sm">Write something for this day</span> : null}
+                </Link>
+              ) : null}
             </li>
           );
         })}
       </ol>
-      <p className="text-sm text-app-muted">Times are in {timezone}.</p>
-    </section>
+    </div>
   );
 }
 
-async function AccountsSection() {
-  const accounts = await listMyAccounts();
-  return <Accounts accounts={accounts} liveMode={isLiveMode()} />;
+function DayItem({ item, timezone }: { item: CalendarItem; timezone: string }) {
+  return (
+    <Link href={`/drafts/${item.draftId}`} className="flex flex-col gap-1 rounded-2xl bg-background/50 p-3 hover:bg-background/80">
+      <span className="text-[13px] text-app-muted">
+        {formatInZone(new Date(item.at), timezone, { hour: "numeric", minute: "2-digit" })} · {NETWORK_LABELS[item.network]}
+      </span>
+      <span className="line-clamp-3 text-[15px] leading-[1.3] font-medium">{item.title}</span>
+      <span className="text-[13px] text-app-muted">{STATUS_LABELS[item.status] ?? item.status}</span>
+    </Link>
+  );
 }

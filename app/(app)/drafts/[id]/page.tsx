@@ -115,7 +115,7 @@ async function ScheduleSection({ draftId, network, content, locked }: { draftId:
   const account = accounts.find((item) => item.network === network);
   const blockedReason =
     lengthProblem(network, content) ??
-    (isLiveMode() && account?.status !== "active" ? `Connect your ${NETWORK_LABELS[network]} account on the Calendar page first.` : null);
+    (isLiveMode() && account?.status !== "active" ? `Connect your ${NETWORK_LABELS[network]} account on the Accounts page first.` : null);
   const times = approvalTimes(timezone);
   return (
     <>

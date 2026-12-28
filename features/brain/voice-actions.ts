@@ -101,7 +101,7 @@ export async function writeMyVoiceProfile(): Promise<VoiceFormState> {
   if (!saved) return { error: "We couldn't save your voice profile. Try again in a minute." };
 
   revalidatePath("/brain");
-  redirect("/brain");
+  redirect("/brain?section=voice");
 }
 
 // Checks and saves the review form as a new version. Shared by onboarding and the Brain page.

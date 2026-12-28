@@ -146,5 +146,5 @@ export async function disconnectAccount(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   // The tokens row goes with it (on delete cascade).
   await supabase.from("social_accounts").delete().eq("id", id.data).eq("user_id", user.id);
-  revalidatePath("/calendar");
+  revalidatePath("/accounts");
 }
