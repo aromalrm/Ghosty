@@ -5,7 +5,7 @@ import { AppPage, SectionSkeleton } from "@/components/app-shell/app-page";
 import { PlusIcon } from "@/components/brand/icons";
 import { NetworkBadge } from "@/features/drafts/components/network-badge";
 import { StatusPill } from "@/features/drafts/components/status-label";
-import { listMyDrafts } from "@/features/drafts/queries";
+import { countMyDraftsByStatus, listMyDrafts } from "@/features/drafts/queries";
 import { NETWORK_LABELS } from "@/features/drafts/rules";
 import { cn } from "@/lib/utils";
 
@@ -47,10 +47,13 @@ export default function DraftsPage({ searchParams }: PageProps<"/drafts">) {
 }
 
 async function DraftList({ searchParams }: { searchParams: PageProps<"/drafts">["searchParams"] }) {
-  const [params, drafts] = await Promise.all([searchParams, listMyDrafts()]);
+  const params = await searchParams;
   const current = chosenFilter(params.show);
+  const filter = FILTERS.find((item) => item.id === current) ?? FILTERS[0];
+  const [drafts, byStatus] = await Promise.all([listMyDrafts(50, filter.statuses ?? undefined), countMyDraftsByStatus()]);
 
-  if (drafts.length === 0) {
+  const total = [...byStatus.values()].reduce((sum, count) => sum + count, 0);
+  if (total === 0) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-3xl bg-app-card p-6">
         <p className="text-[17px] font-semibold">No drafts yet.</p>
@@ -62,16 +65,14 @@ async function DraftList({ searchParams }: { searchParams: PageProps<"/drafts">[
     );
   }
 
+  // Each tab's count covers all the user's drafts, not just the ones shown.
   const counts = Object.fromEntries(
-    FILTERS.map((filter) => [
-      filter.id,
-      filter.statuses ? drafts.filter((draft) => (filter.statuses as readonly string[]).includes(draft.status)).length : drafts.length,
+    FILTERS.map((item) => [
+      item.id,
+      item.statuses ? item.statuses.reduce((sum, status) => sum + (byStatus.get(status) ?? 0), 0) : total,
     ]),
   );
-  const filter = FILTERS.find((item) => item.id === current) ?? FILTERS[0];
-  const shown = filter.statuses
-    ? drafts.filter((draft) => (filter.statuses as readonly string[]).includes(draft.status))
-    : drafts;
+  const shown = drafts;
 
   return (
     <div className="flex flex-col gap-5">

@@ -4,7 +4,7 @@ import { useId, useRef, useState, type CSSProperties, type PointerEvent, type Re
 import { cn } from "@/lib/utils";
 
 // A die-cut sticker you can play with. Point at an edge and that edge lifts, as if you were
-// about to peel it. Press and drag to move it; let go and it sticks back down with a small
+// about to peel it. Press and drag with a mouse or pen to move it; let go and it sticks back down with a small
 // slap. Pass the art as `children` inside a <StickerArt>, which adds the white cut edge.
 //
 // The stickers are decorative, so they are hidden from screen readers and need no keyboard
@@ -80,7 +80,8 @@ export function PeelSticker({ children, place, rotate = 0, className }: PeelStic
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0) return;
+    // Only a mouse or pen picks a sticker up. A finger on a phone scrolls the page as usual.
+    if (event.button !== 0 || event.pointerType === "touch") return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, fromX: offset.x, fromY: offset.y };
@@ -105,7 +106,6 @@ export function PeelSticker({ children, place, rotate = 0, className }: PeelStic
   const style: CSSProperties = {
     ...(place ? { position: "absolute", left: place.left, top: place.top, width: place.width } : {}),
     zIndex: layer,
-    touchAction: "none",
     translate: `${offset.x}px ${offset.y}px`,
   };
 
@@ -115,6 +115,8 @@ export function PeelSticker({ children, place, rotate = 0, className }: PeelStic
       aria-hidden
       style={style}
       className={cn("select-none", held ? "cursor-grabbing" : "cursor-grab", className)}
+      // Keep the browser from dragging the SVG as an image while a pen moves the sticker.
+      onDragStart={(event) => event.preventDefault()}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={letGo}
