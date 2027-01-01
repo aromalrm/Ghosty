@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Say hello" };
 export default function HelloPage() {
   return (
     <Screen className="overflow-hidden">
-      <div aria-hidden className="relative -mx-5 -mt-10 h-[296px] overflow-hidden rounded-b-[44px] bg-app-card">
+      <div aria-hidden className="relative -mx-5 -mt-10 h-[296px] overflow-hidden rounded-b-[44px] bg-app-card md:mx-0 md:mt-0 md:rounded-[44px]">
         <svg width="390" height="296" viewBox="0 0 390 296" className="absolute inset-0 mx-auto">
           <circle cx="40" cy="80" r="14" fill="#2CC295" />
           <circle cx="352" cy="64" r="20" fill="#FF8DB4" />
@@ -26,11 +26,11 @@ export default function HelloPage() {
           />
         </svg>
         <div className="relative mx-auto h-full max-w-[390px]">
-          <Mascot size={186} className="absolute top-24 left-1/2 -translate-x-1/2" />
+          <Mascot size={186} className="absolute top-24 left-1/2 -translate-x-1/2 motion-safe:animate-rise" />
         </div>
       </div>
 
-      <div className="flex flex-col gap-2.5 px-3 pt-1.5 text-center">
+      <div className="flex flex-col gap-2.5 px-3 pt-1.5 text-center motion-safe:animate-rise motion-safe:[animation-delay:90ms]">
         <h1 className="font-display text-[34px] leading-[1.1] font-medium tracking-[-0.04em] text-balance">
           Hello, I&apos;m your head of content.
         </h1>
@@ -39,7 +39,7 @@ export default function HelloPage() {
         </p>
       </div>
 
-      <div className="flex items-center gap-3.5 rounded-3xl bg-app-card px-[18px] py-4">
+      <div className="flex items-center gap-3.5 rounded-3xl bg-app-card px-[18px] py-4 motion-safe:animate-rise motion-safe:[animation-delay:180ms]">
         <Mascot size={52} />
         <div className="flex flex-col gap-[3px]">
           <strong className="text-[17px] font-semibold">Head of Content</strong>
@@ -47,10 +47,10 @@ export default function HelloPage() {
         </div>
       </div>
 
-      <div className="mt-auto flex flex-col gap-1.5">
+      <div className="mt-auto flex flex-col gap-1.5 motion-safe:animate-rise motion-safe:[animation-delay:270ms]">
         <Link
           href="/sign-up"
-          className="flex min-h-[54px] items-center justify-center rounded-full bg-white text-lg font-semibold text-ink hover:opacity-90"
+          className="flex min-h-[54px] items-center justify-center rounded-full bg-white text-lg font-semibold text-ink transition-transform hover:opacity-90 active:scale-[0.98]"
         >
           Say hello
         </Link>

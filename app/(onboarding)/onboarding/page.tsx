@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeftIcon } from "@/components/brand/icons";
+import { FlowProgress } from "@/components/brand/flow-progress";
 import { Mascot } from "@/components/brand/mascot";
 import { ScreenTitle } from "@/components/brand/screen";
 import { startGhosty } from "@/features/onboarding/actions";
@@ -16,19 +15,11 @@ export const metadata: Metadata = { title: "Get started" };
 export default function OnboardingPage() {
   return (
     <>
-      <header className="flex min-h-11 items-center">
-        <Link
-          href="/hello"
-          aria-label="Back"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-app-raised hover:opacity-85"
-        >
-          <ChevronLeftIcon size={20} />
-        </Link>
-      </header>
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Mascot size={88} />
+      <FlowProgress step={2} total={2} />
+      <div className="flex flex-col items-center gap-3 text-center motion-safe:animate-rise">
+        <Mascot size={80} />
         <ScreenTitle>Hi, I&apos;m your head of content.</ScreenTitle>
-        <p className="text-[17px] leading-[1.45] text-app-muted">Two quick answers and we can start on your first post.</p>
+        <p className="text-[17px] leading-[1.45] text-app-muted">Two quick answers and we&apos;ll start on your first post.</p>
       </div>
       <Suspense fallback={<OnboardingLoading />}>
         <SavedStartForm />

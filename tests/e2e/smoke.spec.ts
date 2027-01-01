@@ -66,3 +66,16 @@ test("sign-in and sign-up offer a guest button while testing", async ({ page }) 
     await expect(page.getByRole("button", { name: "Try Ghosty as a guest" })).toBeVisible();
   }
 });
+
+test("sign-up shows its step and can reveal the password", async ({ page }) => {
+  await page.goto("/sign-up");
+  await expect(page.getByRole("progressbar", { name: "Sign-up progress" })).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.getByText("At least 8 characters.")).toBeVisible();
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("secret123");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+});

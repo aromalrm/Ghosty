@@ -1,24 +1,7 @@
-import Link from "next/link";
-import { ChevronLeftIcon } from "@/components/brand/icons";
-import { Mascot } from "@/components/brand/mascot";
 import { Screen } from "@/components/brand/screen";
 
-// Sign-in and sign-up share the dark app look: back button, the mascot, then the form.
+// Sign-in and sign-up share the dark app look. Each page draws its own top bar: sign-up
+// shows its step, sign-in the mascot (features/auth/components/auth-page.tsx).
 export default function AuthLayout({ children }: LayoutProps<"/">) {
-  return (
-    <Screen>
-      <header className="flex min-h-11 items-center justify-between">
-        <Link
-          href="/hello"
-          aria-label="Back"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-app-raised hover:opacity-85"
-        >
-          <ChevronLeftIcon size={20} />
-        </Link>
-        <Mascot size={52} />
-        <span className="w-11" />
-      </header>
-      {children}
-    </Screen>
-  );
+  return <Screen>{children}</Screen>;
 }

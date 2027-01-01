@@ -16,7 +16,7 @@ export default function SignInPage() {
       switchLabel="Create one"
       switchHref="/sign-up"
     >
-      <AuthForm action={signIn} submitLabel="Sign in" passwordAutoComplete="current-password" />
+      <AuthForm action={signIn} submitLabel="Sign in" pendingLabel="Signing in…" passwordAutoComplete="current-password" />
       {GUEST_SIGN_IN_ENABLED ? <GuestButton /> : null}
     </AuthPage>
   );
