@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Today" };
 export default function TodayPage() {
   return (
     <div className="flex flex-1">
-      <section className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-8 px-5 pt-10 pb-7 md:px-10 md:pt-[12vh]">
+      <section className="stagger mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-8 px-5 pt-10 pb-7 md:px-10 md:pt-[12vh]">
         <div className="flex flex-col items-center gap-4 text-center">
           <Mascot size={84} className="bob" />
           <h1 className="font-display text-[32px] leading-[1.1] font-medium tracking-[-0.04em] text-balance md:text-[38px]">
@@ -50,7 +50,7 @@ async function RecentChats() {
     return <p className="text-[15px] text-app-muted">No chats yet. Your first one starts above.</p>;
   }
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="stagger grid gap-3 sm:grid-cols-2">
       {conversations.map((conversation) => (
         <ListRow
           key={conversation.id}

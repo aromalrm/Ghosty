@@ -47,7 +47,7 @@ async function ChatLoader({
   return (
     <>
       <div className="flex items-center gap-3">
-        <Link href="/chat" aria-label="Back to Today" className="grid size-11 shrink-0 place-items-center rounded-full bg-app-raised">
+        <Link href="/chat" aria-label="Back to Today" className="press grid size-11 shrink-0 place-items-center rounded-full bg-app-raised">
           <ChevronLeftIcon size={20} />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{conversation.title}</h1>

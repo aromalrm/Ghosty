@@ -165,3 +165,39 @@
     width: var(--fill-from);
   }
 }
+
+/* App pages: `stagger` fades each direct child up in turn, and `press` gives a tappable
+   card or button a slight press-in. Both are off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * {
+    animation: var(--animate-rise);
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .stagger > :nth-child(6) {
+    animation-delay: 250ms;
+  }
+  .stagger > :nth-child(n + 7) {
+    animation-delay: 300ms;
+  }
+}
+
+@utility press {
+  transition-property: transform, opacity, background-color, color, border-color;
+  transition-duration: 150ms;
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+}

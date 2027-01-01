@@ -52,7 +52,7 @@ export function NewChatForm() {
           type="submit"
           aria-label="Send"
           disabled={pending || !text.trim()}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink disabled:opacity-60"
+          className="press grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink disabled:opacity-60"
         >
           <ArrowUp aria-hidden className="size-5" />
         </button>
@@ -65,7 +65,7 @@ export function NewChatForm() {
               key={starter.label}
               type="button"
               onClick={() => applyStarter(starter.text)}
-              className="flex min-h-10 items-center gap-2 rounded-full border border-app-line px-4 text-[15px] text-app-muted hover:bg-app-card hover:text-white"
+              className="press flex min-h-10 items-center gap-2 rounded-full border border-app-line px-4 text-[15px] text-app-muted hover:bg-app-card hover:text-white"
             >
               <Icon aria-hidden className="size-4" />
               {starter.label}

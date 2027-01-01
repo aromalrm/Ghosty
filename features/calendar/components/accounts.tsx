@@ -45,7 +45,7 @@ export function Accounts({ accounts, liveMode }: { accounts: MyAccount[]; liveMo
                   // A plain link, not <Link>: this route redirects to the network.
                   <a
                     href={`/api/connect/${network}`}
-                    className="rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-ink hover:opacity-90"
+                    className="press rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-ink hover:opacity-90"
                   >
                     {account ? "Reconnect" : "Connect"}
                   </a>

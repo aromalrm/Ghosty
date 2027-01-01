@@ -26,7 +26,7 @@ export function ListRow({ icon, title, description, href, className }: ListRowPr
   );
   const classes = cn(
     "flex items-center gap-3.5 rounded-3xl bg-app-card px-[18px] py-4 text-white",
-    href && "transition-opacity hover:opacity-90",
+    href && "press hover:opacity-90",
     className,
   );
 

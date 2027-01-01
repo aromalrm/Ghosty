@@ -25,7 +25,7 @@ export function MessageParts({ message }: { message: ChatUIMessage }) {
                 <Link
                   key={index}
                   href={`/drafts/${part.output.draftId}`}
-                  className="ml-[54px] flex flex-col gap-1 rounded-3xl bg-app-card px-[18px] py-4 transition-opacity hover:opacity-90"
+                  className="press ml-[54px] flex flex-col gap-1 rounded-3xl bg-app-card px-[18px] py-4 hover:opacity-90"
                 >
                   <span className="text-sm font-semibold text-app-muted">
                     Draft for {NETWORK_LABELS[part.output.network]} · version {part.output.version}

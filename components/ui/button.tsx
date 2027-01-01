@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // Pill buttons from the Components artboard. `buttonVariants` also styles links that
 // should look like buttons: <Link className={buttonVariants({ variant: "quiet" })}>.
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap transition-[opacity,background-color] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "press inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

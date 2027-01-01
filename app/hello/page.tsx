@@ -50,7 +50,7 @@ export default function HelloPage() {
       <div className="mt-auto flex flex-col gap-1.5 motion-safe:animate-rise motion-safe:[animation-delay:270ms]">
         <Link
           href="/sign-up"
-          className="flex min-h-[54px] items-center justify-center rounded-full bg-white text-lg font-semibold text-ink transition-transform hover:opacity-90 active:scale-[0.98]"
+          className="flex min-h-[54px] press items-center justify-center rounded-full bg-white text-lg font-semibold text-ink hover:opacity-90"
         >
           Say hello
         </Link>

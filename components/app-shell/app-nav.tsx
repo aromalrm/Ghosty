@@ -70,7 +70,7 @@ function NavList({ pathname }: { pathname: string | null }) {
             key={item.label}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={cn(classes, isActive ? "bg-app-raised text-white" : "hover:bg-app-card")}
+            className={cn(classes, "press", isActive ? "bg-app-raised text-white" : "hover:bg-app-card")}
           >
             {content}
           </Link>

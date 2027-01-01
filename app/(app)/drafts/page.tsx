@@ -29,7 +29,7 @@ function chosenFilter(value: string | string[] | undefined): FilterId {
 const NEW_DRAFT = (
   <Link
     href="/chat"
-    className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-ink hover:opacity-90"
+    className="press flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-ink hover:opacity-90"
   >
     <PlusIcon size={18} />
     New draft
@@ -96,12 +96,12 @@ async function DraftList({ searchParams }: { searchParams: PageProps<"/drafts">[
       {shown.length === 0 ? (
         <p className="text-[15px] text-app-muted">Nothing here right now.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((draft) => (
             <li key={draft.id}>
               <Link
                 href={`/drafts/${draft.id}`}
-                className="flex h-full flex-col gap-3 rounded-3xl bg-app-card p-5 transition-colors hover:bg-app-raised"
+                className="press flex h-full flex-col gap-3 rounded-3xl bg-app-card p-5 hover:bg-app-raised"
               >
                 <div className="flex items-center gap-2.5">
                   <NetworkBadge network={draft.network} />

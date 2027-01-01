@@ -70,7 +70,7 @@ function SectionNav({ current }: { current: SectionId | null }) {
           href={`/brain?section=${section.id}`}
           aria-current={current === section.id ? "page" : undefined}
           className={cn(
-            "flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap",
+            "press flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap",
             current === section.id ? "bg-app-raised text-white" : "text-app-muted hover:bg-app-card hover:text-white",
           )}
         >

@@ -20,7 +20,7 @@ export function AppPage({ title, description, actions, width = "reading", childr
   return (
     <section
       className={cn(
-        "mx-auto flex w-full flex-1 flex-col gap-[22px] px-5 pt-8 pb-7 md:px-10 md:pt-10",
+        "stagger mx-auto flex w-full flex-1 flex-col gap-[22px] px-5 pt-8 pb-7 md:px-10 md:pt-10",
         width === "wide" ? "max-w-[1180px]" : "max-w-[760px]",
         className,
       )}

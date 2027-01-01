@@ -77,7 +77,7 @@ export function StartForm({ action, defaultRole }: StartFormProps) {
               type="button"
               onClick={() => startWith(start.text)}
               className={cn(
-                "min-h-9 rounded-full px-3.5 text-[14px] font-medium transition-colors active:scale-[0.97]",
+                "press min-h-9 rounded-full px-3.5 text-[14px] font-medium",
                 role.startsWith(start.text) ? "bg-white text-ink" : "bg-app-card text-app-muted hover:bg-app-raised hover:text-white",
               )}
             >
@@ -94,7 +94,7 @@ export function StartForm({ action, defaultRole }: StartFormProps) {
       <FormError message={state.error} />
 
       <div className="mt-auto flex flex-col gap-3 motion-safe:animate-rise motion-safe:[animation-delay:280ms]">
-        <Button type="submit" disabled={pending} className="w-full active:scale-[0.98]">
+        <Button type="submit" disabled={pending} className="w-full">
           {pending ? (
             <>
               <LoaderCircle aria-hidden className="size-5 animate-spin" />

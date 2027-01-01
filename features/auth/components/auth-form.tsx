@@ -50,7 +50,7 @@ export function AuthForm({ action, submitLabel, pendingLabel, passwordAutoComple
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending} className="mt-1 w-full active:scale-[0.98]">
+      <Button type="submit" disabled={pending} className="mt-1 w-full">
         {pending ? (
           <>
             <LoaderCircle aria-hidden className="size-5 animate-spin" />

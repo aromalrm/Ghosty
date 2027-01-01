@@ -60,20 +60,20 @@ async function Days({ searchParams }: { searchParams: PageProps<"/calendar">["se
           <Link
             href={calendarHref(view, addDays(start, -length))}
             aria-label={view === "week" ? "Previous week" : "Previous days"}
-            className="grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
+            className="press grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
           >
             <ChevronLeftIcon size={18} />
           </Link>
           <Link
             href={calendarHref(view, today)}
-            className="flex h-10 items-center rounded-full border border-app-line px-4 text-[15px] font-medium hover:bg-app-card"
+            className="press flex h-10 items-center rounded-full border border-app-line px-4 text-[15px] font-medium hover:bg-app-card"
           >
             Today
           </Link>
           <Link
             href={calendarHref(view, addDays(start, length))}
             aria-label={view === "week" ? "Next week" : "Next days"}
-            className="grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
+            className="press grid size-10 place-items-center rounded-full border border-app-line hover:bg-app-card"
           >
             <ChevronRightIcon size={18} />
           </Link>
@@ -132,7 +132,7 @@ async function Days({ searchParams }: { searchParams: PageProps<"/calendar">["se
               {dayItems.length === 0 ? (
                 <Link
                   href="/chat"
-                  className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-app-line p-4 text-center text-[15px] text-app-muted hover:border-white/40 hover:text-white"
+                  className="press flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-app-line p-4 text-center text-[15px] text-app-muted hover:border-white/40 hover:text-white"
                 >
                   <span>Open</span>
                   {view === "3days" ? <span className="text-sm">Write something for this day</span> : null}
@@ -148,7 +148,7 @@ async function Days({ searchParams }: { searchParams: PageProps<"/calendar">["se
 
 function DayItem({ item, timezone }: { item: CalendarItem; timezone: string }) {
   return (
-    <Link href={`/drafts/${item.draftId}`} className="flex flex-col gap-1 rounded-2xl bg-background/50 p-3 hover:bg-background/80">
+    <Link href={`/drafts/${item.draftId}`} className="press flex flex-col gap-1 rounded-2xl bg-background/50 p-3 hover:bg-background/80">
       <span className="text-[13px] text-app-muted">
         {formatInZone(new Date(item.at), timezone, { hour: "numeric", minute: "2-digit" })} · {NETWORK_LABELS[item.network]}
       </span>

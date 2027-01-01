@@ -115,7 +115,7 @@ export function Chat({ id, initialMessages, initialInput = "" }: ChatProps) {
             <button
               type="button"
               onClick={() => void stop()}
-              className="h-11 shrink-0 rounded-full bg-white px-4 text-[15px] font-semibold text-ink"
+              className="press h-11 shrink-0 rounded-full bg-white px-4 text-[15px] font-semibold text-ink"
             >
               Stop
             </button>
@@ -124,7 +124,7 @@ export function Chat({ id, initialMessages, initialInput = "" }: ChatProps) {
               type="submit"
               aria-label="Send"
               disabled={!input.trim()}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink disabled:opacity-60"
+              className="press grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink disabled:opacity-60"
             >
               <PlusIcon />
             </button>

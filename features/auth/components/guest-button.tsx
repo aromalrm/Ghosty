@@ -15,7 +15,7 @@ export function GuestButton() {
         or
         <span className="h-px flex-1 bg-app-line" />
       </div>
-      <Button type="submit" variant="quiet" disabled={pending} className="w-full active:scale-[0.98]">
+      <Button type="submit" variant="quiet" disabled={pending} className="w-full">
         {pending ? "Opening…" : "Try Ghosty as a guest"}
       </Button>
       <p className="text-center text-sm leading-[1.4] text-app-muted">No email needed. A guest account goes away when you sign out.</p>

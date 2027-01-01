@@ -53,14 +53,14 @@ async function Review({ searchParams }: { searchParams: PageProps<"/results">["s
   return (
     <section className="flex flex-col gap-4 rounded-3xl bg-app-card p-5">
       <div className="flex items-center gap-2">
-        <Link href={`/results?week=${addDays(monday, -7)}`} aria-label="Previous week" className="grid size-11 place-items-center rounded-full bg-app-raised">
+        <Link href={`/results?week=${addDays(monday, -7)}`} aria-label="Previous week" className="press grid size-11 place-items-center rounded-full bg-app-raised">
           <ChevronLeftIcon size={20} />
         </Link>
         <h2 className="flex-1 text-center text-[17px] font-semibold">
           Week of {formatDateKey(monday, { month: "short", day: "numeric" })}
         </h2>
         {monday < thisWeek ? (
-          <Link href={`/results?week=${addDays(monday, 7)}`} aria-label="Next week" className="grid size-11 place-items-center rounded-full bg-app-raised">
+          <Link href={`/results?week=${addDays(monday, 7)}`} aria-label="Next week" className="press grid size-11 place-items-center rounded-full bg-app-raised">
             <ChevronRightIcon size={20} />
           </Link>
         ) : (
